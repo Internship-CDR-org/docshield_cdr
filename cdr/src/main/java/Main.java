@@ -17,6 +17,7 @@ import processing.pptx.PPTXCDRProcessor;
 import processing.xlsx.XLSXCDRProcessor;
 import processing.pdf.PDFCDRProcessor;
 import processing.rtf.RTFCDRProcessor;
+import processing.zip.ZipCDRProcessor;
 
 import reporting.ReportWriter;
 import application.UserFacingError;
@@ -26,6 +27,7 @@ import java.nio.file.Files;
 import java.io.IOException;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class Main {
 
@@ -148,6 +150,15 @@ public class Main {
                     return;
                 }
 
+                // ZIP is a container rather than a document model. Its CDR processor
+                // performs recursive container/inner-content analysis and reconstruction,
+                // so do not route the ZIP itself through ParserFactory.
+                if (fileInfo.getFormat() == Format.ZIP) {
+                    writeZipReport(inputFile, outputFile, fileInfo, result);
+                    printSummary(inputFile, outputFile, result);
+                    return;
+                }
+
                 // The reconstructed file has already passed CDR integrity checks.
                 // A semantic-reporting failure must not destroy that valid output.
                 try {
@@ -185,6 +196,121 @@ public class Main {
             String message = UserFacingError.message(e, inputFile, outputFile);
             quarantineAndExit(inputFile, message,
                     "Processing could not be completed safely — file has been quarantined.");
+        }
+    }
+
+    private static void writeZipReport(
+            Path inputFile,
+            Path outputFile,
+            FileInfo fileInfo,
+            CDRResult result) {
+        Path reportFile = Paths.get("output", "reports",
+                inputFile.getFileName() + "_CDR_Report.txt");
+
+        try {
+            Files.createDirectories(reportFile.getParent());
+            StringBuilder report = new StringBuilder();
+
+            report.append("============================================================\n");
+            report.append("                    DOCSHIELD CDR REPORT\n");
+            report.append("============================================================\n\n");
+
+            report.append("FILE INFORMATION\n");
+            report.append("------------------------------------------------------------\n");
+            report.append("Input file       : ").append(inputFile).append('\n');
+            report.append("Output file      : ").append(outputFile).append('\n');
+            report.append("File name        : ").append(fileInfo.getFileName()).append('\n');
+            report.append("File size        : ").append(fileInfo.getFileSize()).append(" bytes\n");
+            report.append("Extension        : ").append(fileInfo.getExtension()).append('\n');
+            report.append("MIME type        : ").append(fileInfo.getMimeType()).append('\n');
+            report.append("Detected format  : ").append(fileInfo.getFormat()).append('\n');
+            report.append("Valid            : ").append(fileInfo.isValid()).append('\n');
+            report.append("Extension match  : ").append(fileInfo.isExtensionMatch()).append('\n');
+            report.append("Input SHA-256    : ").append(result.getInputSha256()).append('\n');
+            report.append("Output SHA-256   : ").append(result.getOutputSha256()).append('\n');
+            report.append("SHA changed      : ").append(!java.util.Objects.equals(result.getInputSha256(), result.getOutputSha256())).append('\n');
+            report.append("Integrity        : ").append(result.isIntegrityPassed() ? "PASS" : "FAIL").append("\n\n");
+
+            report.append("ZIP ANALYSIS\n");
+            report.append("------------------------------------------------------------\n");
+            if (result.getReportDetails().isEmpty()) {
+                report.append("No ZIP analysis details available.\n");
+            } else {
+                for (String detail : result.getReportDetails()) {
+                    report.append(detail).append('\n');
+                }
+            }
+            report.append('\n');
+
+            report.append("SECURITY FINDINGS\n");
+            report.append("------------------------------------------------------------\n");
+            report.append("Total findings detected: ").append(result.getFindings().size()).append("\n\n");
+            if (result.getFindings().isEmpty()) {
+                report.append("NONE\n");
+            } else {
+                int n = 1;
+                for (threat.common.SecurityFinding finding : result.getFindings()) {
+                    if (finding == null) continue;
+                    report.append("Finding #").append(n++).append('\n');
+                    report.append("  Classification : ").append(finding.getClassification()).append('\n');
+                    report.append("  Type           : ").append(finding.getType()).append('\n');
+                    report.append("  Severity       : ").append(finding.getSeverity()).append('\n');
+                    report.append("  Part           : ").append(finding.getPartName()).append('\n');
+                    report.append("  Source Part    : ").append(finding.getSourcePart()).append('\n');
+                    report.append("  Relationship ID: ").append(finding.getRelationshipId()).append('\n');
+                    report.append("  Evidence       : ").append(finding.getEvidence()).append('\n');
+                    report.append("  Description    : ").append(finding.getDescription()).append('\n');
+                    report.append("  Recommended    : ").append(finding.getRecommendedAction()).append("\n\n");
+                }
+            }
+
+            report.append("POST-CDR FINDINGS\n");
+            report.append("------------------------------------------------------------\n");
+            report.append("Remaining findings: ").append(result.getFinalFindings().size()).append('\n');
+            if (result.getFinalFindings().isEmpty()) {
+                report.append("Output contains no remaining blocking findings.\n");
+            } else {
+                int n = 1;
+                for (threat.common.SecurityFinding finding : result.getFinalFindings()) {
+                    if (finding == null) continue;
+                    report.append("Finding #").append(n++).append('\n');
+                    report.append("  Classification : ").append(finding.getClassification()).append('\n');
+                    report.append("  Type           : ").append(finding.getType()).append('\n');
+                    report.append("  Severity       : ").append(finding.getSeverity()).append('\n');
+                    report.append("  Source Part    : ").append(finding.getSourcePart()).append('\n');
+                    report.append("  Evidence       : ").append(finding.getEvidence()).append('\n');
+                    report.append("  Description    : ").append(finding.getDescription()).append('\n');
+                    report.append("  Recommended    : ").append(finding.getRecommendedAction()).append("\n\n");
+                }
+            }
+
+            report.append("SANITIZATION\n");
+            report.append("------------------------------------------------------------\n");
+            report.append("Action           : ").append(result.isOriginalCopied() ? "ORIGINAL COPIED" : "RECONSTRUCTED").append('\n');
+            report.append("Threat removed   : ").append(result.isThreatRemoved() ? "YES" : "NO").append('\n');
+            report.append("Reconstruction   : ").append(result.isReconstructionSuccessful() ? "SUCCESS" : "FAILED").append('\n');
+            report.append("Output status    : ").append(result.isOutputReady() && result.isIntegrityPassed() ? "READY / CLEAN" : "NOT SAFE FOR RELEASE").append('\n');
+            report.append("Highest severity  : ").append(result.getHighestSeverity()).append('\n');
+            report.append("Total findings    : ").append(result.getFindings().size()).append('\n');
+            report.append('\n');
+
+            report.append("SANITIZATION ACTIONS\n");
+            report.append("------------------------------------------------------------\n");
+            if (result.getActions().isEmpty()) {
+                report.append("NONE\n");
+            } else {
+                for (String action : result.getActions()) {
+                    report.append("- ").append(action).append('\n');
+                }
+            }
+
+            report.append("\n============================================================\n");
+            report.append("Report complete.\n");
+            report.append("============================================================\n");
+
+            Files.writeString(reportFile, report.toString());
+        } catch (IOException e) {
+            System.out.println("DocShield: ZIP report could not be written: " + e.getMessage());
         }
     }
 
@@ -269,6 +395,9 @@ public class Main {
             case RTF ->
                     new RTFCDRProcessor();
 
+            case ZIP ->
+                    new ZipCDRProcessor();
+
             default ->
                     null;
         };
@@ -285,84 +414,25 @@ public class Main {
             CDRResult result) {
 
         System.out.println();
-
-        System.out.println(
-                "=============================================="
-        );
-
-        System.out.println(
-                "              DOCSHIELD CDR"
-        );
-
-        System.out.println(
-                "=============================================="
-        );
-
-        System.out.println(
-                "Input  : " +
-                inputFile
-        );
-
-        System.out.println(
-                "Output : " +
-                outputFile
-        );
-        System.out.println("Input SHA-256  : " + result.getInputSha256());
-        System.out.println("Output SHA-256 : " + result.getOutputSha256());
-        System.out.println("Original Copy  : " + result.isOriginalCopied());
-        System.out.println(
-                "Reconstructed  : " +
-                (result.isOriginalCopied()
-                        ? "NO (clean input - original copied unchanged)"
-                        : result.isReconstructionSuccessful()
-                                ? "YES"
-                                : "NO (FAILED)")
-        );
-
-        System.out.println();
-
-
-        if (result.hasThreats()) {
-            System.out.println("Threat : YES");
-            System.out.println("Initial findings : " + result.getFindings().size());
-            System.out.println("Type   : " + result.getThreatSummary());
-            System.out.println("Level  : " + result.getHighestSeverity());
-            System.out.println("Action : " + (result.isThreatRemoved() ? "REMOVED" : "NOT REMOVED"));
-        } else if (result.hasBlockingFindings()) {
-            System.out.println("Threat : NO");
-            System.out.println("Policy/Security findings : YES (" + result.getFindings().size() + ")");
-            System.out.println("Action : " + (result.isThreatRemoved() ? "RESOLVED" : "NOT RESOLVED"));
-        } else {
-            System.out.println("Threat : NO");
-            System.out.println("Initial findings : " + result.getFindings().size());
-        }
-
-        System.out.println("Final findings   : " + result.getFinalFindings().size() +
-                (result.getFinalFindings().isEmpty() ? " (CLEAN)" : " (REMAINING)"));
-
-
-        System.out.println();
-
-        System.out.println(
-                "Integrity      : " +
-                (
-                        result.isIntegrityPassed()
-                                ? "PASS"
-                                : "FAIL"
-                )
-        );
-
-        System.out.println();
-
-
-        System.out.println(
-                "Report : output/reports/" +
-                inputFile.getFileName() +
-                "_CDR_Report.txt"
-        );
-
-        System.out.println(
-                "=============================================="
-        );
+        System.out.println("==============================================");
+        System.out.println("              DOCSHIELD CDR");
+        System.out.println("==============================================");
+        System.out.println("Input        : " + inputFile);
+        System.out.println("Output       : " + outputFile);
+        System.out.println("Threat       : " + (result.hasThreats() ? "YES" : "NO"));
+        System.out.println("Findings     : " + result.getFindings().size());
+        System.out.println("Severity     : " + result.getHighestSeverity());
+        System.out.println("Action       : " + (result.isOriginalCopied() ? "COPIED" :
+                result.isReconstructionSuccessful() ? "SANITIZED" : "FAILED"));
+        System.out.println("Output status: " + (result.isOutputReady() && result.isIntegrityPassed() ? "CLEAN" : "NOT SAFE"));
+        System.out.println("Integrity    : " + (result.isIntegrityPassed() ? "PASS" : "FAIL"));
+        System.out.println("Input SHA-256 : " + result.getInputSha256());
+        System.out.println("Output SHA-256: " + result.getOutputSha256());
+        System.out.println("SHA changed   : " +
+                !java.util.Objects.equals(result.getInputSha256(), result.getOutputSha256()));
+        System.out.println("Report       : output/reports/" +
+                inputFile.getFileName() + "_CDR_Report.txt");
+        System.out.println("==============================================");
     }
+
 }

@@ -23,6 +23,7 @@ public class CDRResult {
     private final String inputSha256;
     private final String outputSha256;
     private final boolean originalCopied;
+    private List<String> reportDetails = new ArrayList<>();
 
 
     public CDRResult(
@@ -97,6 +98,15 @@ public class CDRResult {
         this.inputSha256 = inputSha256;
         this.outputSha256 = outputSha256;
         this.originalCopied = originalCopied;
+    }
+
+
+    public void setReportDetails(List<String> details) {
+        this.reportDetails = details == null ? new ArrayList<>() : new ArrayList<>(details);
+    }
+
+    public List<String> getReportDetails() {
+        return Collections.unmodifiableList(reportDetails);
     }
 
     public List<SecurityFinding> getFinalFindings() {

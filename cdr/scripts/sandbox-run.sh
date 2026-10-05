@@ -51,11 +51,10 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 mkdir -p "$PROJECT_ROOT/target"
 CLASSPATH_FILE="$PROJECT_ROOT/target/docshield-classpath.txt"
 
-# Ensure classes and classpath are prepared
-if [ ! -d "$PROJECT_ROOT/target/classes" ] || [ ! -f "$CLASSPATH_FILE" ]; then
-    echo "DocShield Sandbox: Preparing classes and dependencies..."
-    (cd "$PROJECT_ROOT" && mvn -q compile dependency:build-classpath -Dmdep.outputFile="$CLASSPATH_FILE")
-fi
+# Ensure classes and dependencies are up to date.
+# Always compile so sandbox execution uses the current source code.
+echo "DocShield Sandbox: Preparing classes and dependencies..."
+(cd "$PROJECT_ROOT" && mvn -q compile dependency:build-classpath -Dmdep.outputFile="$CLASSPATH_FILE")
 
 CLASSPATH="$PROJECT_ROOT/target/classes:$(cat "$CLASSPATH_FILE")"
 

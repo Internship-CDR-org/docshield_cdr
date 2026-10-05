@@ -100,6 +100,9 @@ public class FileIdentifier {
             case RTF:
                 return extension.equals("rtf");
 
+            case ZIP:
+                return extension.equals("zip");
+
             default:
                 return false;
         }
@@ -212,7 +215,13 @@ public class FileIdentifier {
             }
         }
         if (isZip(header)) {
-            return detectOOXML(file);
+            Format ooxml = detectOOXML(file);
+            if (ooxml != Format.UNKNOWN) {
+                return ooxml;
+            }
+            return getExtension(file.getFileName().toString()).equals("zip")
+                    ? Format.ZIP
+                    : Format.UNKNOWN;
         }
         return Format.UNKNOWN;
     }
@@ -224,6 +233,11 @@ public class FileIdentifier {
     }
 
     private boolean isZip(byte[] header) {
-        return header.length >= 4 && header[0] == 'P' && header[1] == 'K' && header[2] == 3 && header[3] == 4;
+        return header.length >= 4
+                && header[0] == 'P'
+                && header[1] == 'K'
+                && ((header[2] == 3 && header[3] == 4)
+                    || (header[2] == 5 && header[3] == 6)
+                    || (header[2] == 7 && header[3] == 8));
     }
 }

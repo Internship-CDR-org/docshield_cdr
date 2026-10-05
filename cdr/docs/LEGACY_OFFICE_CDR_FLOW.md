@@ -24,16 +24,23 @@ The converted file is retained only for the duration of the CDR operation. On su
 
 ## Console representation
 
-Each legacy format uses the common console reporter:
+Each legacy format uses the common console reporter. The console keeps the
+conversion lifecycle visible while reducing repetitive finding details:
 
 ```text
-=== <FORMAT> ANALYZER FINDINGS: N ===
-<FORMAT> FINDING: ...
+DOC findings : 5
 
-<FORMAT> -> <MODERN FORMAT> conversion successful.
-
-=== <FORMAT> FINAL FINDINGS: N ===
-<FORMAT> FINAL FINDING: ...
+DocShield: DOC → DOCX conversion successful.
+DocShield: Converted DOCX is ready for CDR sanitization and reconstruction.
 ```
 
-This makes the pre-CDR and post-CDR states directly comparable across PDF, DOC/DOCX, PPT/PPTX, and XLS/XLSX.
+If post-CDR findings remain, a compact remaining-findings count is shown:
+
+```text
+DOC findings : 5
+DOC remaining findings : 1
+```
+
+Individual finding descriptions are kept in the report. This prevents a large
+number of legacy or nested findings from flooding the terminal while preserving
+useful conversion-status messages.

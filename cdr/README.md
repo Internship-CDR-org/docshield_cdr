@@ -2,48 +2,45 @@
 
 [![Java 21](https://img.shields.io/badge/Java-21-blue.svg)](https://openjdk.org/projects/jdk/21/)
 [![Build](https://github.com/Pardhu-26/docshield_cdr/actions/workflows/build.yml/badge.svg)](https://github.com/Pardhu-26/docshield_cdr/actions/workflows/build.yml)
+[![Tests](https://img.shields.io/badge/Tests-121%20Passed-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-Proprietary-red.svg)]()
 
-DocShield is a high-assurance **Content Disarm and Reconstruction (CDR)** engine engineered to protect enterprise boundaries from file-borne malware, weaponized document exploits, malicious macros, script execution chains, external data exfiltration pipes, and archive-layer evasion techniques.
+DocShield is a high-assurance **Content Disarm and Reconstruction (CDR)** engine engineered to protect enterprise boundaries from file-borne malware, weaponized document exploits, malicious macros, script execution chains, external data exfiltration pipes, and recursive archive-layer evasion techniques.
 
 ---
 
-## 1. What is DocShield?
+## 1. What is DocShield CDR?
 
 Traditional Antivirus (AV) and Endpoint Detection & Response (EDR) solutions rely predominantly on signature matching, heuristic emulation, or known Indicators of Compromise (IoCs). Attackers routinely bypass these defenses through polymorphic macros, VBA stomping, novel shellcode encodings, zero-day parser exploits, and fragmented XML instructions.
 
 **Content Disarm and Reconstruction (CDR)** operates on a fundamentally different security paradigm:
 - **Zero Trust File Ingestion**: All incoming files are treated as hostile, regardless of origin.
-- **Capability-Based Threat Detection**: Rather than searching for known malware family names (e.g., *Emotet*, *Qakbot*), DocShield detects **dangerous capabilities** (e.g., dynamic DDE process execution, XLM macro sheets, embedded native executables, external template hijacking, unverified OLE storages, PDF JavaScript engines, and external URI handlers).
-- **Deep Decomposition & Sanitization**: Documents are unpacked into structured, in-memory object graphs. Threat-bearing parts, relationship references, and malicious XML/COS tags are surgically removed while preserving benign text, formatting, images, tables, and visual presentation.
-- **Strict Reconstruction & Verification**: The document is reconstructed from sanitized components into a fresh container. It is then re-read from disk and subjected to mandatory post-reconstruction security re-analysis and structural integrity validation before being released.
-- **Fail-Closed Security**: If a document contains uninspectable, malformed, or unremovable threats, or if post-reconstruction verification fails, DocShield terminates the release, securely deletes any partial outputs, and safely isolates the original file into an encrypted/timestamped quarantine vault.
+- **Capability-Based Threat Detection**: Rather than searching for transient malware family names (e.g., *Emotet*, *Qakbot*), DocShield detects **dangerous operational capabilities** (e.g., dynamic DDE command execution, XLM macro sheets, embedded native executables, external template hijacking, unverified OLE storages, PDF JavaScript engines, interactive PowerPoint action triggers, and dangerous URI protocols).
+- **Deep Decomposition & Sanitization**: Documents and archives are unpacked into structured in-memory object graphs. Threat-bearing parts, relationship references, and malicious XML/COS tags are surgically removed while preserving benign text, formatting, images, tables, layout, and visual presentation.
+- **Strict Reconstruction & Verification**: The document is reconstructed from sanitized components into a fresh container. It is then re-read from disk and subjected to mandatory post-reconstruction security re-analysis and structural integrity validation before release.
+- **Fail-Closed Security**: If a document or archive contains uninspectable, malformed, or unremovable threats, or if post-reconstruction verification fails, DocShield terminates release, securely deletes any partial outputs, and safely isolates the original file into an encrypted/timestamped quarantine vault.
 
 ---
 
-## 2. Supported Formats
+## 2. Supported File Formats
 
 | Format | Extension | Processing Category | Architecture Pipeline | Release Status |
 |---|---|---|---|---|
-| **Portable Document Format** | `.pdf` | Modern Native | Multi-Pass PDFBox Ingest → Graph Disarm → Isolated Serialization → Post-CDR COS/XRef Verification | **Implemented & Regression-Tested** |
-| **Word Document (OpenXML)** | `.docx` | Modern Native | Secure ZIP Reader → OPC Graph & Word Field Disarm → In-Memory Recursive CDR → Package Writer → Re-Read Verification | **Implemented & Regression-Tested** |
-| **PowerPoint Presentation (OpenXML)** | `.pptx` | Modern Native | Secure ZIP Reader → Action/SVG/OLE Disarm → In-Memory Recursive CDR → Package Writer → Re-Read Verification | **Implemented & Regression-Tested** |
-| **Excel Workbook (OpenXML)** | `.xlsx` | Modern Native | Secure ZIP Reader → XLM/DDE/Formula Disarm → In-Memory Recursive CDR → Package Writer → Re-Read Verification | **Implemented & Regression-Tested** |
-| **Word 97-2003 Binary Document** | `.doc` | Legacy Binary | Pre-Conversion OLE Analysis → Isolated Sandboxed LibreOffice Conversion → Modern DOCX CDR → Final Verification | **Implemented & Regression-Tested** |
-| **PowerPoint 97-2003 Presentation** | `.ppt` | Legacy Binary | Pre-Conversion OLE/Atom Analysis → Isolated Sandboxed LibreOffice Conversion → Modern PPTX CDR → Final Verification | **Implemented & Regression-Tested** |
-| **Excel 97-2003 Binary Workbook** | `.xls` | Legacy Binary | Pre-Conversion BIFF8/XLM Analysis → Isolated Sandboxed LibreOffice Conversion → Modern XLSX CDR → Final Verification | **Implemented & Regression-Tested** |
-| **Rich Text Format** | `.rtf` | Modern Text / Native RTF | RTF structural analysis → Threat Analysis → Surgical Disarm → Reconstruction → Re-Read Integrity/Security Verification | **Implemented & Regression-Tested** |
-
-> [!IMPORTANT]
-> **RTF Scope**: RTF CDR is now integrated. `.rtf` inputs are routed through `RTFCDRProcessor`, which analyzes embedded objects, DDE, external templates, dangerous hyperlinks and remote include constructs, sanitizes blocking content, and performs post-reconstruction integrity/security validation.
+| **Portable Document Format** | `.pdf` | Modern Native | Multi-Pass PDFBox Ingest → Graph Disarm → Isolated Serialization → Post-CDR COS/XRef Verification | **Implemented & Verified** |
+| **Word Document (OpenXML)** | `.docx` | Modern Native | Secure ZIP Reader → OPC Graph & Word Field Disarm → In-Memory Recursive CDR → Package Writer → Re-Read Verification | **Implemented & Verified** |
+| **PowerPoint Presentation (OpenXML)** | `.pptx` | Modern Native | Secure ZIP Reader → Action/SVG/OLE Disarm → In-Memory Recursive CDR → Package Writer → Re-Read Verification | **Implemented & Verified** |
+| **Excel Workbook (OpenXML)** | `.xlsx` | Modern Native | Secure ZIP Reader → XLM/DDE/Formula Disarm → In-Memory Recursive CDR → Package Writer → Re-Read Verification | **Implemented & Verified** |
+| **Rich Text Format** | `.rtf` | Modern Text / Native RTF | RTF Structural Analysis → Capability Disarm → In-Memory Reconstruction → Multi-Pass Integrity/Security Verification | **Implemented & Verified** |
+| **Word 97-2003 Binary Document** | `.doc` | Legacy Binary | Pre-Conversion OLE Analysis → Isolated Sandboxed LibreOffice Conversion → Modern DOCX CDR → Final Verification | **Implemented & Verified** |
+| **PowerPoint 97-2003 Presentation** | `.ppt` | Legacy Binary | Pre-Conversion OLE/Atom Analysis → Isolated Sandboxed LibreOffice Conversion → Modern PPTX CDR → Final Verification | **Implemented & Verified** |
+| **Excel 97-2003 Binary Workbook** | `.xls` | Legacy Binary | Pre-Conversion BIFF8/XLM Analysis → Isolated Sandboxed LibreOffice Conversion → Modern XLSX CDR → Final Verification | **Implemented & Verified** |
+| **ZIP Archive Container** | `.zip` | Recursive Container | Multi-Level Archive Tree Inspection → Recursive Inner CDR Delegation → Native Executable/Bomb Defense → Reconstructed Tree Verification | **Implemented & Verified** |
 
 ---
 
-## 3. High-Level Architecture
+## 3. High-Level Processing Architecture
 
-### Modern Document Pipeline (`DOCX`, `PPTX`, `XLSX`, `PDF`)
-
-RTF inputs use the dedicated `RTFCDRProcessor` path described in the RTF subsystem documentation; they are not routed through the OOXML pipeline.
+### Modern Document Pipeline (`DOCX`, `PPTX`, `XLSX`, `PDF`, `RTF`)
 
 ```mermaid
 flowchart TD
@@ -51,7 +48,7 @@ flowchart TD
     B --> C{Supported & Valid Extension?}
     C -- No --> Q[Quarantine & Exit 2]
     C -- Yes --> D[Secure Parsing into In-Memory Model]
-    D --> E[Deep Threat Analysis]
+    D --> E[Deep Threat & Capability Analysis]
     E --> F{Blocking Finding Present?}
     F -- No --> G[Byte-for-Byte Original Copy with SHA-256 Identity Check]
     G --> R[Release Output & Exit 0]
@@ -62,7 +59,7 @@ flowchart TD
     K --> L[Structural Integrity Validation]
     L --> M{Integrity Passed?}
     M -- No --> SQ[Safe Delete Output + Quarantine & Exit 2]
-    M -- Yes --> N[Security Re-analysis & COS/Object Verifier]
+    M -- Yes --> N[Security Re-analysis & Security Surface Verifier]
     N --> P{Residual Blocking Threats?}
     P -- Yes (Pass < 3) --> H
     P -- Yes (Pass = 3) --> SQ
@@ -89,590 +86,334 @@ flowchart TD
     L11 --> LR[Release Modernized & Sanitized OOXML Output & Exit 0]
 ```
 
-#### Why Pre-Conversion Analysis is Mandatory for Legacy Documents
-When an office suite or conversion utility (such as LibreOffice) converts a legacy binary file into modern OOXML, it may silently drop unsupported binary macros, strip malformed OLE streams, or alter embedded payloads without reporting what was removed. If inspection was performed only *after* conversion, the audit trail would show a clean conversion without recording that a malicious VBA payload or DDE link existed in the original file. DocShield's legacy pipeline analyzes the raw OLE2 binary **before** conversion and aggregates those findings into the final disarming report.
+### Recursive ZIP Archive Workflow (`ZIP`)
+
+```mermaid
+flowchart TD
+    Z1[Untrusted ZIP Archive] --> Z2[Archive Header & Anti-Spoofing Check]
+    Z2 --> Z3[Global Resource Budget Enforcement]
+    Z3 --> Z4[Recursive Entry Traversal (Depth <= 5)]
+    Z4 --> Z5{Entry Type}
+    Z5 -- Nested ZIP --> Z6[Recursive inspectZip (Depth + 1)]
+    Z5 -- Supported Doc: PDF/DOCX/etc. --> Z7[Delegate to Format CDRProcessor]
+    Z5 -- Passive File: TXT/JSON/etc. --> Z8[Bounded Inspection & Retain]
+    Z5 -- Native Executable / EICAR --> Z9[Surgical Removal from Archive]
+    Z5 -- Path Traversal / Duplicates --> Z10[Sanitize / Strip Unsafe Entry]
+    Z5 -- Unsupported Active / Malformed --> Z11[Fail-Closed Quarantine]
+    Z6 & Z7 & Z9 & Z10 --> Z12{Any Entry Sanitized / Changed?}
+    Z12 -- No Changes --> Z13[Byte-for-Byte Original Copy & SHA-256 Identity Check]
+    Z12 -- Changed --> Z14[Reconstruct Clean ZIP Container]
+    Z14 --> Z15[Recursive Structural Validation of Entire Output Tree]
+    Z15 -- Passed --> Z16[Emit ZIP Audit Report & Release Exit 0]
+    Z15 -- Failed --> Z11
+```
 
 ---
 
-## 4. Security Philosophy
+## 4. Format Identification & Anti-Spoofing
 
-1. **Capability-Based Detection**: Malicious actors can easily change hash signatures, string names, and binary packers. They cannot change the functional capabilities required to achieve execution (macros, DDE commands, external network connections, embedded PE/script drops, PDF actions). DocShield targets these operational capabilities directly.
-2. **Least Trust**: No embedded object, relationship URI, or XML declaration is assumed benign. Embedded packages are recursively unpacked and evaluated down to multiple nested levels.
-3. **Fail-Closed by Design**: If an archive is malformed, if an XML stream violates DTD restrictions, if recursion depth limits are exceeded, or if an embedded object format cannot be positively identified, DocShield refuses to release the file and quarantines it.
-4. **Uninspectable Content is Hostile**: Content that cannot be safely parsed or decoded (e.g., corrupted PDF streams or unknown embedded binaries) is treated as a security violation rather than being passed through.
-5. **Reconstruction is Not Safety**: Creating a new ZIP container or saving a PDF does not automatically render it safe. Sanitization must be validated through independent, post-reconstruction re-analysis.
-6. **Separation of Integrity and Security**: A file may be structurally valid but malicious, or secure but corrupted. Both gates ([`OOXMLIntegrityValidator`](src\main\java\validation\ooxml\OOXMLIntegrityValidator.java) / [`PDFIntegrityValidator`](src\main\java\validation\pdf\PDFIntegrityValidator.java) and [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java) / [`PDFSecuritySurfaceVerifier`](src\main\java\threat\pdf\PDFSecuritySurfaceVerifier.java)) must pass unconditionally.
+Before any parser or document library is invoked, DocShield inspects the raw file using [`FileIdentifier`](src/main/java/identification/FileIdentifier.java):
+- **Magic Byte Inspection**:
+  - **PDF**: `%PDF-` signature.
+  - **RTF**: `{\rtf` header with optional UTF-8 BOM (`\xEF\xBB\xBF`) and whitespace tolerance.
+  - **OLE2 Binary (DOC, PPT, XLS)**: `\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1` header. Extension is verified against detected binary type.
+  - **ZIP / OOXML**: `PK\x03\x04`, `PK\x05\x06`, or `PK\x07\x08`. Probes for `[Content_Types].xml` and format root parts (`word/document.xml` -> DOCX, `ppt/presentation.xml` -> PPTX, `xl/workbook.xml` -> XLSX). If not OOXML, checks for `.zip` extension to route to `ZipCDRProcessor`.
+- **Anti-Spoofing Gate**: If the detected format disagrees with the file extension (e.g. an executable or script disguised as `.pdf` or `.docx`), the file is immediately quarantined without opening it in document parsers.
 
 ---
 
-## 5. Threat Detection Coverage Matrix
+## 5. Threat Detection & Coverage Matrix
 
-| Threat / Attack Surface | Detection Class(es) | Evidence / Heuristics Checked | Blocking? | Sanitization Action |
+| Threat / Attack Surface | Detection Subsystem | Evidence & Capabilities Checked | Classification | Sanitization Action |
 |---|---|---|---|---|
-| **VBA Macro Projects** | [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java), [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java), [`PPTXThreatAnalyzer`](src\main\java\threat\pptx\PPTXThreatAnalyzer.java), [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java) | `vbaProject.bin`, `vbaData.xml`, macro relationships, macro content types | **Yes** (`THREAT`) | Physical binary part removed, relationship severed, `[Content_Types].xml` pruned |
-| **ActiveX Controls** | [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java) | `activeX*.xml`, `activeX*.bin`, `ctrlProps/` | **Yes** (`THREAT`) | Control parts and incoming relationships deleted |
-| **OLE Compound Objects** | [`OLEAnalyzer`](src\main\java\threat\ooxml\OLEAnalyzer.java), [`Ole10NativeAnalyzer`](src\main\java\threat\pptx\Ole10NativeAnalyzer.java) | OLE header `D0 CF 11 E0 A1 B1 1A E1`, directory entries, `\x01Ole10Native` streams | **Yes** (`THREAT` if unsafe/exec; `OBSERVATION` if benign) | Unsafe OLE parts removed; nested OOXML recursively disarmed |
-| **PE Executables** | [`OLEAnalyzer`](src\main\java\threat\ooxml\OLEAnalyzer.java), [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java) | `MZ` header **and** verified `PE\0\0` signature at DWORD `e_lfanew` (offset `0x3C`) | **Yes** (`THREAT`) | Part deleted; relationship stripped |
-| **ELF Executables** | [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java) | `\x7FELF` magic bytes | **Yes** (`THREAT`) | Part deleted; relationship stripped |
-| **Mach-O Executables** | [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java) | `0xFEEDFACE`, `0xFEEDFACF`, `0xCEFAEDFE`, `0xCFFAEDFE` | **Yes** (`THREAT`) | Part deleted; relationship stripped |
-| **Script Payloads** | [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java) | Shebang `#!`, PowerShell tokens, batch markers (`@echo off`), VBScript, HTML/JS | **Yes** (`THREAT`) | Part deleted; relationship stripped |
-| **EICAR Test Signatures** | [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java), [`PDFStreamThreatInspector`](src\main\java\threat\pdf\PDFStreamThreatInspector.java) | Standard EICAR standard anti-virus test string | **Yes** (`THREAT`) | Part/stream sanitized or removed |
-| **Dynamic Data Exchange (DDE/DDEAUTO)** | [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java), [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java) | Fragmented `w:instrText` DDE tokens, Excel `cmd\|/C ...!A0` formulas | **Yes** (`THREAT`) | Word field instruction stripped (cached text kept); Excel formula and `<v>` cached value purged |
-| **XLM (Excel 4.0) Macros** | [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java) | `xl/macrosheets/sheet*.xml`, macro sheet content types | **Yes** (`THREAT`) | Macro sheet part removed, workbook sheet reference deleted |
-| **Active / Dangerous Excel Formulas** | [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java) | `RTD(`, `CALL(`, `REGISTER.ID(`, `EXEC(`, `RUN(`, `GET.CELL(`, `WEBSERVICE(`, `FILTERXML(` | **Yes** (`POLICY_VIOLATION` / `THREAT`) | Formula `<f>` stripped from worksheet cells and `<definedName>` elements; cached `<v>` result preserved |
-| **External Workbook Links** | [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java) | `xl/externalLinks/`, formulas referencing `[Book.xlsx]Sheet!A1` | **Yes** (`POLICY_VIOLATION`) | Dedicated link parts removed, external formulas stripped (cached values kept) |
-| **External Data Connections** | [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java), [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java) | `xl/connections.xml`, `xl/queryTables/`, Word `<w:mailMerge>` blocks | **Yes** (`POLICY_VIOLATION`) | Dedicated connection parts and mail merge blocks stripped |
-| **Dangerous URI Protocols** | [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java), [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java) | `file:`, `javascript:`, `vbscript:`, `data:`, `ms-app:`, `shell:`, `mk:`, UNC paths `\\server\share` | **Yes** (`THREAT` / `POLICY_VIOLATION`) | Dangerous relationship severed / PDF action stripped; benign `http:`, `https:`, `mailto:` preserved |
-| **External Word Fields** | [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java) | `INCLUDE`, `INCLUDETEXT`, `INCLUDEPICTURE`, `LINK`, `IMPORT` | **Yes** (`POLICY_VIOLATION`) | Field instruction stripped; cached display runs preserved |
-| **Attached Templates** | [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java) | Remote attached template relationships | **Yes** (`POLICY_VIOLATION`) | Attached template relationship severed, `word/settings.xml` reference removed |
-| **Alternative Format Chunks (`altChunk`)** | [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java) | `http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk` | **Yes** (`POLICY_VIOLATION`) | Part and relationship removed |
-| **PowerPoint Interactive Actions** | [`PPTXThreatAnalyzer`](src\main\java\threat\pptx\PPTXThreatAnalyzer.java) | `<a:hlinkClick>`/`<a:hlinkHover>` with `ppaction://program`, `ppaction://macro`, `ppaction://ole` | **Yes** (`THREAT`) | Action elements, attributes, and action relationships deleted |
-| **Suspicious SVG Active Content** | [`PPTXThreatAnalyzer`](src\main\java\threat\pptx\PPTXThreatAnalyzer.java) | SVG parts containing `<script>` or event handlers (`onload`, `onclick`) | **Yes** (`THREAT`) | SVG part and image relationship deleted |
-| **PDF JavaScript** | [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java), [`PDFSecuritySurfaceVerifier`](src\main\java\threat\pdf\PDFSecuritySurfaceVerifier.java) | `/Names -> /JavaScript`, `/S /JavaScript` actions | **Yes** (`THREAT`) | JavaScript name tree and action dictionaries deleted |
-| **PDF Launch & Unsafe Actions** | [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java) | `/S /Launch`, `/GoToR`, `/GoToE`, `/SubmitForm`, `/ImportData`, `/RichMediaExecute` | **Yes** (`THREAT`) | Action entries removed from catalog and page annotations |
-| **PDF Embedded Files & Attachments** | [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java), [`PDFEmbeddedPayloadInspector`](src\main\java\threat\pdf\PDFEmbeddedPayloadInspector.java) | `/Names -> /EmbeddedFiles`, `/Subtype /FileAttachment` annotations | **Yes** (`POLICY_VIOLATION` / `THREAT`) | Embedded file name trees and annotation dictionaries deleted |
-| **PDF RichMedia & 3D Objects** | [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java) | `/Subtype /RichMedia`, `/Subtype /3D`, `/Subtype /Movie`, `/Subtype /Sound` | **Yes** (`POLICY_VIOLATION`) | Multimedia annotations deleted from page annotation arrays |
-| **PDF XFA Forms** | [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java) | `Catalog -> /AcroForm -> /XFA` | **Yes** (`POLICY_VIOLATION`) | `/XFA` dictionary entry deleted; static AcroForm fields retained |
-| **PDF Stream Payload Signatures** | [`PDFStreamThreatInspector`](src\main\java\threat\pdf\PDFStreamThreatInspector.java) | Stream decoders inspect for uncompressed/compressed PE, ELF, Mach-O, scripts, EICAR | **Yes** (`THREAT`) | Detected stream triggers fail-closed quarantine |
-| **Malformed / Malicious XML** | [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java), [`SecureXmlFactory`](src\main\java\security\sandbox\SecureXmlFactory.java) | `<!DOCTYPE>` declarations, external `<!ENTITY>` definitions, billion laughs patterns | **Yes** (`THREAT`) | `<!DOCTYPE>` and entity blocks stripped; custom entity references pruned |
-| **Malformed / Dangling Relationships** | [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java), [`OOXMLIntegrityValidator`](src\main\java\validation\ooxml\OOXMLIntegrityValidator.java) | Missing targets, duplicate relationship IDs, relative paths escaping root | **Yes** (`POLICY_VIOLATION`) | Invalid relationships removed; dangling XML references stripped |
-| **Archive Zip Slip / Unsafe Paths** | [`PathSandbox`](src\main\java\security\sandbox\PathSandbox.java), [`OOXMLPackageReader`](src\main\java\parsing\ooxml\OOXMLPackageReader.java) | ZIP entry paths containing `..`, leading `/`, drive prefixes `C:`, null bytes `\0` | **Yes** (`THREAT`) | Package read aborted; input quarantined |
-| **Duplicate ZIP Entries** | [`OOXMLPackageReader`](src\main\java\parsing\ooxml\OOXMLPackageReader.java) | Case-insensitive duplicate entry names inside same ZIP container | **Yes** (`THREAT`) | Package read rejected; input quarantined |
-| **Archive Decompression Bombs** | [`OOXMLPackageReader`](src\main\java\parsing\ooxml\OOXMLPackageReader.java), [`RecursiveOOXMLSanitizer`](src\main\java\sanitization\common\RecursiveOOXMLSanitizer.java) | Exceeding 10,000 ZIP entries, 256 MB total uncompressed, 128 MB single part | **Yes** (`THREAT`) | Read terminated; fail-closed quarantine |
-| **Recursive Embedded Documents** | [`RecursiveOOXMLSanitizer`](src\main\java\sanitization\common\RecursiveOOXMLSanitizer.java) | Nested OOXML packages (e.g., embedded sheet in DOCX) | **Yes** (`THREAT` if unsafe/limit exceeded) | In-memory recursive CDR applied; package removed if remaining unsafe |
+| **VBA Macro Projects** | `OOXMLThreatAnalyzer`, `DOCXThreatAnalyzer`, `PPTXThreatAnalyzer`, `XLSXThreatAnalyzer` | `vbaProject.bin`, `vbaData.xml`, macro relationships, macro content types | `THREAT` | Physical binary part removed, relationship severed, `[Content_Types].xml` pruned |
+| **ActiveX Controls** | `OOXMLThreatAnalyzer` | `activeX*.xml`, `activeX*.bin`, `ctrlProps/` parts | `THREAT` | Control parts and incoming relationships deleted |
+| **OLE Compound Objects** | `OLEAnalyzer`, `Ole10NativeAnalyzer` | OLE header `D0 CF 11 E0 A1 B1 1A E1`, directory entries, `\x01Ole10Native` streams | `THREAT` / `OBSERVATION` | Unsafe OLE parts removed; nested OOXML recursively disarmed |
+| **PE Executables** | `OLEAnalyzer`, `PayloadIdentifier`, `ZipCDRProcessor` | `MZ` header and verified `PE\0\0` signature at DWORD `e_lfanew` (offset `0x3C`) | `THREAT` | Part/entry deleted; relationships stripped |
+| **ELF Executables** | `PayloadIdentifier`, `ZipCDRProcessor` | `\x7FELF` magic bytes | `THREAT` | Part/entry deleted; relationships stripped |
+| **Mach-O Executables** | `PayloadIdentifier`, `ZipCDRProcessor` | `0xFEEDFACE`, `0xFEEDFACF`, `0xCEFAEDFE`, `0xCFFAEDFE` | `THREAT` | Part/entry deleted; relationships stripped |
+| **Script Payloads** | `PayloadIdentifier`, `ZipCDRProcessor` | Shebang `#!`, PowerShell tokens, batch markers (`@echo off`), VBScript, HTML/JS | `THREAT` | Part/entry deleted; relationships stripped |
+| **EICAR Test Signatures** | `PayloadIdentifier`, `PDFStreamThreatInspector`, `ZipCDRProcessor` | Standard EICAR antivirus test string | `THREAT` | Part/stream/entry sanitized or removed |
+| **Dynamic Data Exchange (DDE)** | `DOCXThreatAnalyzer`, `XLSXThreatAnalyzer`, `RTFThreatAnalyzer` | Fragmented `w:instrText` DDE tokens, Excel `cmd\|/C ...!A0` formulas, RTF `\field` DDE | `THREAT` | Word/RTF field instructions stripped (cached text kept); Excel formulas and `<v>` cached values purged |
+| **XLM (Excel 4.0) Macros** | `XLSXThreatAnalyzer` | `xl/macrosheets/sheet*.xml`, macro sheet content types | `THREAT` | Macro sheet part removed, workbook sheet reference deleted |
+| **Active Excel Formulas** | `XLSXThreatAnalyzer` | `RTD(`, `CALL(`, `REGISTER.ID(`, `EXEC(`, `RUN(`, `GET.CELL(`, `WEBSERVICE(`, `FILTERXML(` | `POLICY_VIOLATION` / `THREAT` | Formula `<f>` stripped from cells and `<definedName>`; cached `<v>` result preserved |
+| **External Workbook Links** | `XLSXThreatAnalyzer` | `xl/externalLinks/`, formulas referencing `[Book.xlsx]Sheet!A1` | `POLICY_VIOLATION` | Dedicated link parts removed, external formulas stripped (cached values kept) |
+| **External Data Connections** | `XLSXThreatAnalyzer`, `DOCXThreatAnalyzer` | `xl/connections.xml`, `xl/queryTables/`, Word `<w:mailMerge>` blocks | `POLICY_VIOLATION` | Dedicated connection parts and mail merge blocks stripped |
+| **Dangerous URI Protocols** | `OOXMLThreatAnalyzer`, `PDFThreatAnalyzer`, `RTFThreatAnalyzer` | `file:`, `javascript:`, `vbscript:`, `data:`, `ms-app:`, `shell:`, `mk:`, UNC `\\server\share` | `THREAT` / `POLICY_VIOLATION` | Dangerous relationships severed / PDF actions stripped; benign `http:`, `https:`, `mailto:` preserved |
+| **External Word Fields** | `DOCXThreatAnalyzer` | `INCLUDE`, `INCLUDETEXT`, `INCLUDEPICTURE`, `LINK`, `IMPORT` | `POLICY_VIOLATION` | Field instruction stripped; cached display runs preserved |
+| **Attached Templates** | `DOCXThreatAnalyzer`, `RTFThreatAnalyzer` | Remote attached template relationships (`word/settings.xml`, `\template`) | `POLICY_VIOLATION` | Attached template relationship severed, template reference removed |
+| **Alternative Chunks (`altChunk`)** | `DOCXThreatAnalyzer` | `http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk` | `POLICY_VIOLATION` | Part and relationship removed |
+| **PowerPoint Interactive Actions** | `PPTXThreatAnalyzer` | `<a:hlinkClick>`/`<a:hlinkHover>` with `ppaction://program`, `ppaction://macro`, `ppaction://ole` | `THREAT` | Action elements, attributes, and action relationships deleted |
+| **Suspicious SVG Active Content** | `PPTXThreatAnalyzer` | SVG parts containing `<script>` or event handlers (`onload`, `onclick`) | `THREAT` | SVG part and image relationship deleted |
+| **PDF JavaScript** | `PDFThreatAnalyzer`, `PDFSecuritySurfaceVerifier` | `/Names -> /JavaScript`, `/S /JavaScript` actions | `THREAT` | JavaScript name tree and action dictionaries deleted |
+| **PDF Launch & Unsafe Actions** | `PDFThreatAnalyzer` | `/S /Launch`, `/GoToR`, `/GoToE`, `/SubmitForm`, `/ImportData`, `/RichMediaExecute` | `THREAT` | Action entries removed from catalog and page annotations |
+| **PDF Embedded Files** | `PDFThreatAnalyzer`, `PDFEmbeddedPayloadInspector` | `/Names -> /EmbeddedFiles`, `/Subtype /FileAttachment` annotations | `POLICY_VIOLATION` / `THREAT` | Embedded file name trees and annotation dictionaries deleted |
+| **PDF RichMedia & 3D Objects** | `PDFThreatAnalyzer` | `/Subtype /RichMedia`, `/Subtype /3D`, `/Subtype /Movie`, `/Subtype /Sound` | `POLICY_VIOLATION` | Multimedia annotations deleted from page annotation arrays |
+| **PDF XFA Dynamic Forms** | `PDFThreatAnalyzer` | `Catalog -> /AcroForm -> /XFA` | `POLICY_VIOLATION` | `/XFA` dictionary entry deleted; static AcroForm fields retained |
+| **PDF Stream Payloads** | `PDFStreamThreatInspector` | Stream decoders inspect for uncompressed/compressed PE, ELF, Mach-O, scripts, EICAR | `THREAT` | Detected stream triggers fail-closed quarantine |
+| **Malformed / Malicious XML** | `OOXMLThreatAnalyzer`, `SecureXmlFactory` | `<!DOCTYPE>` declarations, external `<!ENTITY>` definitions, billion laughs | `THREAT` | `<!DOCTYPE>` and entity blocks stripped; custom entity references pruned |
+| **ZIP Slip / Path Traversal** | `PathSandbox`, `ZipCDRProcessor`, `OOXMLPackageReader` | ZIP entry paths containing `..`, leading `/`, drive prefixes `C:`, null bytes `\0` | `THREAT` | Sanitized / stripped from archives or input quarantined |
+| **Duplicate ZIP Entries** | `ZipCDRProcessor`, `OOXMLPackageReader` | Duplicate entry names after path normalization | `THREAT` | Duplicate stripped during ZIP reconstruction or input quarantined |
+| **Compression Bombs & Ratio Attacks**| `ZipCDRProcessor`, `OOXMLPackageReader` | Entries exceeding compression ratio 100:1, decompressed budget limits | `THREAT` | Fail-closed quarantine |
 
 ---
 
-## 6. DOCX Security Pipeline
+## 6. Hardened Recursive ZIP Processing
 
-### Component Mapping
+DocShield provides full Content Disarm and Reconstruction for ZIP archives via [`ZipCDRProcessor`](src/main/java/processing/zip/ZipCDRProcessor.java). ZIP archives are treated as untrusted, recursive containers rather than single-level files.
 
-| Class Path | Class Name | Responsibility | Usage in Pipeline |
+### ZIP Inspection & Disarming Lifecycle
+1. **Recursive Inspection**: Evaluates all archive levels down through nested ZIPs up to the configured nesting limit.
+2. **Path Traversal & Integrity**: Normalizes entry names and neutralizes directory traversal (`..`), leading slashes, and duplicate entry names.
+3. **Native Executable Stripping**: Scans decoded entry headers for Windows PE/MZ, Linux ELF, Mach-O, and EICAR test signatures regardless of file extension, removing malicious entries.
+4. **Inner Document CDR**: When an archive entry is a supported document (`.pdf`, `.doc`, `.docx`, `.ppt`, `.pptx`, `.xls`, `.xlsx`, `.rtf`), it is passed to that format's dedicated CDR processor in quiet mode. Sanitized outputs replace the original entries. If inner threats cannot be safely disarmed, the entire archive fails closed and is quarantined.
+5. **Passive Content Retention**: Known safe passive formats (`.txt`, `.csv`, `.log`, `.json`, `.yaml`, `.yml`, `.md`, `.ini`, `.cfg`, `.conf`) are retained after bounded inspection.
+6. **Unknown Content Policy**: Unknown or active formats that cannot be safely inspected or sanitized trigger fail-closed quarantine.
+7. **Clean Preservation**: If all archive levels are clean and no modifications were needed, the original ZIP is copied byte-for-byte with cryptographic SHA-256 identity verification.
+8. **Reconstruction & Tree Validation**: If sanitization was performed, a fresh ZIP archive is reconstructed, and the entire output tree is recursively re-validated (`validateZipTree`) before release.
+
+### Enforced ZIP Security Limits (From Source)
+
+The following limits are strictly enforced globally across the complete ZIP processing tree:
+
+| Security Limit | Enforced Value | Source Constant | Purpose |
 |---|---|---|---|
-| `parsing.ooxml` | [`OOXMLPackageReader`](src\main\java\parsing\ooxml\OOXMLPackageReader.java) | Secure ZIP archive ingestion with entry limits and XXE-hardened XML parsers. | Ingests input DOCX and re-reads output DOCX. |
-| `threat.docx` | [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java) | Orchestrates shared OOXML analysis and Word-specific field instruction scanning. | Runs pre-sanitization and post-reconstruction analysis. |
-| `threat.ooxml` | [`OOXMLThreatAnalyzer`](src\main\java\threat\ooxml\OOXMLThreatAnalyzer.java) | Evaluates shared OPC structures (VBA, ActiveX, relationships, content types, XML). | Executed by `DOCXThreatAnalyzer`. |
-| `threat.ooxml` | [`OLEAnalyzer`](src\main\java\threat\ooxml\OLEAnalyzer.java) | Scans OLE storages for nested VBA macro streams and native executable payloads. | Inspects `word/embeddings/` parts. |
-| `sanitization.docx` | [`DOCXThreatSanitizer`](src\main\java\sanitization\docx\DOCXThreatSanitizer.java) | Entry point delegating package-level mutation to `OOXMLThreatSanitizer`. | Called by `DOCXCDRProcessor`. |
-| `sanitization.common`| [`OOXMLThreatSanitizer`](src\main\java\sanitization\common\OOXMLThreatSanitizer.java) | Shared graph mutation engine: part deletion, relationship severance, XML cleanup. | Performs surgical disarming of Word packages. |
-| `sanitization.common`| [`RecursiveOOXMLSanitizer`](src\main\java\sanitization\common\RecursiveOOXMLSanitizer.java) | Unpacks, disarms, reconstructs, and re-injects nested embedded OOXML packages. | Processes embedded objects in memory. |
-| `reconstruction` | [`OOXMLPackageWriter`](src\main\java\reconstruction\OOXMLPackageWriter.java) | Dynamically regenerates `[Content_Types].xml` and `.rels`, writing clean ZIP archive. | Serializes sanitized package to disk. |
-| `validation.ooxml` | [`OOXMLIntegrityValidator`](src\main\java\validation\ooxml\OOXMLIntegrityValidator.java) | Structural and relational integrity verification. | Validates re-read output package. |
-| `processing.docx` | [`DOCXCDRProcessor`](src\main\java\processing\docx\DOCXCDRProcessor.java) | End-to-end pipeline orchestrator with bounded 3-pass hardening loop. | Executed by `Main.java`. |
-
-### Word Field Instruction Disarming
-Word field instructions can be split across multiple run elements:
-```xml
-<w:p>
-  <w:r><w:fldChar w:fldCharType="begin"/></w:r>
-  <w:r><w:instrText xml:space="preserve"> DDEAUTO "C:\\Windows\\System32\\cmd.exe" "/C calc.exe" </w:instrText></w:r>
-  <w:r><w:fldChar w:fldCharType="separate"/></w:r>
-  <w:r><w:t>Cached Field Result Text</w:t></w:r>
-  <w:r><w:fldChar w:fldCharType="end"/></w:r>
-</w:p>
-```
-`OOXMLThreatSanitizer.stripWordFieldInstructions` reconstructs the entire instruction buffer across fragmented `w:instrText` tags within the field region. When a dangerous token (`DDE`, `DDEAUTO`, `MACROBUTTON`, `INCLUDE`, `INCLUDETEXT`, unsafe `HYPERLINK`) is detected, it removes only the instruction tags while leaving the cached text run (`<w:t>Cached Field Result Text</w:t>`) intact.
+| **Maximum Nesting Depth** | **5 levels** | `MAX_NESTING_DEPTH` | Prevents deeply nested archive recursion exhaustion |
+| **Maximum Archive Count** | **1,000 archives** | `MAX_ARCHIVE_COUNT` | Caps total sub-archives inspected across tree |
+| **Maximum Total Entries** | **10,000 entries** | `MAX_TOTAL_ENTRIES` | Guards against archive inflation attacks |
+| **Maximum Input/Archive File Size** | **512 MB** (536,870,912 bytes) | `MAX_ARCHIVE_FILE_BYTES` | Caps maximum archive file on disk |
+| **Maximum Single Decoded Entry** | **100 MB** (104,857,600 bytes) | `MAX_ENTRY_BYTES` | Caps single uncompressed entry memory/disk size |
+| **Maximum Total Decoded Data** | **500 MB** (524,288,000 bytes) | `MAX_TOTAL_UNCOMPRESSED_BYTES` | Global decompressed-byte budget across all entries |
+| **Maximum Total Compressed Data** | **500 MB** (524,288,000 bytes) | `MAX_TOTAL_COMPRESSED_BYTES` | Global compressed-byte budget |
+| **Maximum Single Compressed Entry**| **200 MB** (209,715,200 bytes) | `MAX_ENTRY_COMPRESSED_BYTES` | Caps single entry compressed stream size |
+| **Maximum Temporary Working Storage**| **750 MB** (786,432,000 bytes) | `MAX_WORKING_BYTES` | Bounds total disk/RAM consumption during disarming |
+| **Maximum Compression Ratio** | **100:1** (for entries >= 1 MB) | `MAX_COMPRESSION_RATIO` | Defeats ZIP decompression bombs |
+| **Maximum Entry Name Length** | **4 KB** (4,096 bytes UTF-8) | `MAX_ENTRY_NAME_BYTES` | Guards against memory exhaustion in filename parsing |
+| **Maximum Entry Comment Size** | **64 KB** (65,536 bytes) | `MAX_COMMENT_BYTES` | Bounds entry metadata comments |
+| **Maximum Entry Extra Field Size** | **64 KB** (65,536 bytes) | `MAX_EXTRA_BYTES` | Bounds ZIP extra-field metadata |
 
 ---
 
-## 7. PPTX Security Pipeline
+## 7. Legacy Office Processing (`DOC`, `PPT`, `XLS`)
 
-- **Interactive Action Disarming**: PresentationML defines slide action tags (`<a:hlinkClick>`, `<a:hlinkHover>`) carrying `ppaction://` schemes (`program`, `macro`, `ole`, `hlinkfile`, `hlinkpres`) or attributes `action="runprogram|runmacro|oleverb"`. [`OOXMLThreatSanitizer`](src\main\java\sanitization\common\OOXMLThreatSanitizer.java) removes the action relationship from the slide's `.rels` file and strips the action elements/attributes.
-- **Active Controls (`ppt/controlProps/`)**: ActiveX control property definitions and form controls are stripped along with their shape relationships.
-- **Malicious SVG Disarming**: Presentation media parts (`ppt/media/*.svg`) are inspected for embedded `<script>` blocks or JavaScript event handlers. Threat-bearing SVGs are deleted and their `<a:blip r:embed="..."/>` drawing references are pruned.
-- **Embedded Executables**: [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java) and [`Ole10NativeAnalyzer`](src\main\java\threat\pptx\Ole10NativeAnalyzer.java) inspect binary objects in `ppt/embeddings/`. Native Windows PE executables, Linux ELFs, Mach-O binaries, shell scripts, and batch files are deleted.
-
----
-
-## 8. XLSX Security Pipeline
-
-- **XLM (Excel 4.0) Macro Sheets**: `xl/macrosheets/sheet*.xml` are detected via content-type mapping and part names. Sanitization removes the macro sheet, deletes its relationship, and updates `xl/workbook.xml` sheet definitions.
-- **DDE Command Pipelines**: Excel formulas invoking external processes (e.g. `=cmd|'/C powershell.exe ...'!A0`) are stripped. Crucially, `OOXMLThreatSanitizer.clearDdeCachedValues` **purges both the `<f>` formula and the cached `<v>` result value**, preventing malicious payload strings from surviving in cell caches.
-- **External Workbook Links**: Formulas referencing external workbooks (e.g. `[Book2.xlsx]Sheet1!A1`) and dedicated `xl/externalLinks/` parts are stripped, eliminating remote workbook data harvesting while preserving static displayed cell values.
-- **Active Calculation Functions**: Worksheet formulas and workbook `<definedName>` formulas calling code-execution or network exfiltration functions (`RTD`, `CALL`, `REGISTER.ID`, `EXEC`, `RUN`, `GET.CELL`, `GET.WORKBOOK`, `WEBSERVICE`, `FILTERXML`) are stripped.
-
----
-
-## 9. Legacy DOC / PPT / XLS Pipeline
-
-Legacy formats cannot be converted safely in-process. DocShield implements a multi-stage, out-of-process isolation architecture:
+Legacy binary formats cannot be parsed safely in-process. DocShield handles legacy Office documents through a multi-stage isolation architecture:
 
 ```
-[Untrusted Binary DOC/PPT/XLS]
-             │
-             ▼
-1. Pre-Conversion Analysis (DOCThreatAnalyzer / PPTThreatAnalyzer / XLSThreatAnalyzer)
-   • Ingest OLE2 streams via Apache POI Scratchpad
-   • Catalog VBA project streams, BIFF8 XLM records, and UserEditAction atoms
-             │
-             ▼
-2. Sandboxed LibreOffice Conversion (LegacyOfficeConverter)
-   • Runs in SubprocessSandbox inside ephemeral workspace (docshield_legacy_conversion_*)
-   • Isolated user profile: -env:UserInstallation=file://...
-   • Headless flags: --headless --nologo --nodefault --norestore --nolockcheck
-   • Timeout (60s) & Resource Limits (200 MB) enforced with 250ms polling
-             │
-             ▼
-3. Modern OOXML CDR (DOCXCDRProcessor / PPTXCDRProcessor / XLSXCDRProcessor)
-   • Full capability disarming and recursive embedded CDR
-   • Post-reconstruction integrity verification
-             │
-             ▼
-4. Cleanup & Release
-   • Ephemeral conversion workspace securely purged in finally block
-   • Modernized, sanitized OOXML output emitted
+Legacy Binary Input (.doc, .ppt, .xls)
+               │
+               ▼
+1. Pre-Conversion Threat Inspection
+   (DOCThreatAnalyzer / PPTThreatAnalyzer / XLSThreatAnalyzer)
+   • Inspects raw OLE2 directory nodes and BIFF8 / PowerPoint atom structures.
+   • Catalogs VBA project streams, DDE formula pipes, and action atoms before conversion.
+               │
+               ▼
+2. Isolated Sandboxed LibreOffice Conversion
+   (LegacyOfficeConverter + SubprocessSandbox)
+   • Headless LibreOffice executed in an ephemeral workspace with unique profile directory.
+   • Airgapped with Bubblewrap (`bwrap --unshare-all`) on Linux / isolated process on Windows.
+   • Monitored every 250ms with a 60-second timeout and 200 MB output size cap.
+               │
+               ▼
+3. Modern OOXML CDR Pipeline
+   (DOCXCDRProcessor / PPTXCDRProcessor / XLSXCDRProcessor)
+   • Converted DOCX / PPTX / XLSX undergoes full capability disarming, relationship pruning,
+     recursive embedded package CDR, and XML sanitization.
+               │
+               ▼
+4. Post-Reconstruction Verification & Cleanup
+   • Re-read from disk and validated by OOXMLIntegrityValidator.
+   • Pre-conversion legacy findings are aggregated into the disarming audit report.
+   • Ephemeral conversion workspace is securely purged.
+   • Modernized, disarmed OOXML output is emitted.
 ```
 
 ---
 
-## 10. PDF Security Pipeline
+## 8. CLI Summary vs Detailed Audit Report
 
-DocShield implements a multi-pass security pipeline for Adobe PDF files:
+DocShield maintains a clear operational distinction between the concise terminal CLI output and the comprehensive audit report generated on disk.
 
-```
-[Untrusted PDF File]
-          │
-          ▼
-1. Input Bounds Validation (PDFSecurityPolicy: MAX_INPUT_BYTES = 200 MB)
-          │
-          ▼
-2. Object Graph Ingest (Apache PDFBox Loader.loadPDF, MAX_PAGES = 10,000)
-          │
-          ├─► Pass 1: PDFThreatAnalyzer (Catalog, Names, Pages, Actions, Annotations, XFA)
-          ├─► Pass 2: PDFEmbeddedPayloadInspector (Decompress and inspect raw bytes of all attachments)
-          └─► Pass 3: PDFStreamThreatInspector (Deep stream scanning for PE/ELF/Script signatures)
-          │
-          ▼
-   Clean? ──► Exact Byte-for-Byte Copy (SHA-256 Verified) ──► RELEASE
-          │
-          ▼ (Actionable Findings)
-3. Object Graph Sanitization (PDFThreatSanitizer)
-   • Remove /Names -> /JavaScript and /EmbeddedFiles trees
-   • Remove /OpenAction, Document /AA, and Page /AA dictionaries
-   • Remove /XFA forms; prune digital signature /Sig fields
-   • Strip active page annotations (/FileAttachment, /RichMedia, /3D, /Movie, /Sound, /Screen)
-   • Disarm dangerous URI action protocols (file:, javascript:, data:, shell:)
-          │
-          ▼
-4. Isolated Serialization
-   • document.setAllSecurityToBeRemoved(true)
-   • Write to isolated temporary file (.docshield-pdf-*.tmp)
-   • Atomic rename to destination path
-          │
-          ▼
-5. Post-CDR Independent Verification
-   • Re-load output PDF from disk
-   • PDFIntegrityValidator: Traverse page tree, media boxes, resources, and catalog
-   • PDFThreatAnalyzer: Re-analyze document object graph
-   • PDFSecuritySurfaceVerifier: Low-level COS object-pool and dictionary audit
-          │
-          ▼
-   Clean? ──► RELEASE (exit 0)
-   Corrupted / Residual Threats? ──► Safe Delete Output + Quarantine (exit 2)
+### CLI Console Output (Concise Operational Summary)
+The command-line interface provides operators with a clean, high-level processing status without flooding the terminal with detailed forensic evidence or extensive lists of URLs/objects:
+
+```text
+PDF Analyzer findings : 2
+PDF Final findings : 0
+
+==============================================
+              DOCSHIELD CDR
+==============================================
+Input        : /path/to/sample.pdf
+Output       : /path/to/clean.pdf
+Threat       : YES
+Findings     : 2
+Severity     : CRITICAL
+Action       : SANITIZED
+Output status: CLEAN
+Integrity    : PASS
+Input SHA-256 : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Output SHA-256: 4a6f9872e45cfb2a3c75d4a123e4567890abcdef1234567890abcdef12345678
+SHA changed   : true
+Report       : output/reports/sample.pdf_CDR_Report.txt
+==============================================
 ```
 
----
+- When legacy conversion takes place, operational milestone messages (e.g. `DocShield: DOC → DOCX conversion successful.`) are printed.
+- For recursive ZIP processing, inner processors run in quiet mode, emitting a compact finding count summary when findings exist.
 
-## 11. OOXML Common Architecture
-
-All modern Office formats share the Open Packaging Conventions (OPC) standard. DocShield unifies these formats under a common, robust object model:
-- [`OOXMLPackage`](src\main\java\model\ooxml\OOXMLPackage.java): Container holding all parts, content-type mappings, and relationship tables.
-- [`OOXMLPart`](src\main\java\model\ooxml\OOXMLPart.java): Individual physical part storing raw byte arrays, part names, and XML classification flags.
-- [`OOXMLRelationship`](src\main\java\model\ooxml\OOXMLRelationship.java): Directed edge in the package graph defining source part, relationship ID, type URI, target path, and internal/external target mode.
-
-### Unified Sanitization & Reconstruction
-Because `DOCX`, `PPTX`, and `XLSX` share this graph structure:
-1. Threat disarming is executed centrally by [`OOXMLThreatSanitizer`](src\main\java\sanitization\common\OOXMLThreatSanitizer.java).
-2. Deep embedded packages are processed uniformly by [`RecursiveOOXMLSanitizer`](src\main\java\sanitization\common\RecursiveOOXMLSanitizer.java).
-3. Serialization is handled by [`OOXMLPackageWriter`](src\main\java\reconstruction\OOXMLPackageWriter.java), which regenerates `[Content_Types].xml` and `.rels` from scratch.
+### Detailed Audit Report (`output/reports/<filename>_CDR_Report.txt`)
+Detailed security findings, evidence traces, and structural telemetry belong in the generated text report, which includes:
+1. **File Information & Cryptographic Hashes**: Filename, size, MIME type, format validity, Input SHA-256, Output SHA-256, and SHA identity status.
+2. **Document Metadata & Semantic IR**: Extracted text blocks, images, structure elements, hyperlinks, and embedded object catalog.
+3. **Security Findings**: Complete inventory of every detected threat (Classification, Threat Type, Severity, Part Name, Source Part, Relationship ID, raw Evidence string, Description, Recommended Action).
+4. **Post-CDR Final Findings**: Residual findings check confirming 0 remaining blocking threats.
+5. **Sanitization Actions**: Granular log of every disarming operation performed (parts deleted, relationships severed, XML elements stripped, formula values cleared).
+6. **Reconstruction & Integrity Status**: Serialization outcome and structural integrity validation results.
+7. **ZIP Archive Breakdown** (for ZIP inputs): Full count of inspected archives, entries, decoded/compressed/working byte tallies, and max observed nesting depth.
 
 ---
 
-## 12. Secure OOXML Parsing
+## 9. Error Handling & Quarantine Behavior
 
-[`OOXMLPackageReader`](src\main\java\parsing\ooxml\OOXMLPackageReader.java) protects the host against malicious archive-layer and XML-layer attacks:
-- **`MAX_ZIP_ENTRIES = 10,000`**: Rejects archive inflation attacks.
-- **`MAX_TOTAL_UNCOMPRESSED_BYTES = 256 MB`**: Bounds total archive decompression memory.
-- **`MAX_SINGLE_PART_BYTES = 128 MB`**: Prevents individual stream memory exhaustion.
-- **Path Traversal Defenses**: Uses [`PathSandbox.isSafeZipEntryName`](src\main\java\security\sandbox\PathSandbox.java) to reject any entry name with `..`, leading slashes, backslashes, drive colons, or null bytes.
-- **Duplicate Entry Rejection**: Enforces entry name uniqueness (case-insensitively) to prevent parser ambiguity attacks.
-- **XXE Hardening**: XML parsing of `[Content_Types].xml` and `.rels` uses [`SecureXmlFactory`](src\main\java\security\sandbox\SecureXmlFactory.java) with `DOCTYPE` disallowed and external entities disabled.
+DocShield enforces strict fail-closed handling across all operations:
 
----
+### Exit Codes
+- **`0` (Success)**: Clean input copied unchanged (exact SHA-256), or threat-bearing input successfully sanitized, reconstructed, and verified.
+- **`1` (Operator / CLI Error)**: Missing arguments, identical input/output paths, unreadable input, or non-writable destination directory. The input file is **not** quarantined for operator mistakes.
+- **`2` (Security Failure / Quarantine)**: Empty file, unknown/unsupported format, extension spoofing, malformed container, parser exception, resource limit exceeded, reconstruction failure, integrity failure, or residual unremoved threat.
 
-## 13. OLE Security & Executable Validation
-
-### Validating Portable Executable (PE) Payloads
-A common flaw in rudimentary CDR tools is assuming that any binary starting with `MZ` (`0x4D 0x5A`) is a Windows executable. Many benign binary formats, fonts, or images may incidentally contain `MZ`.
-
-DocShield's [`OLEAnalyzer`](src\main\java\threat\ooxml\OLEAnalyzer.java) and [`PayloadIdentifier`](src\main\java\threat\pptx\PayloadIdentifier.java) implement strict PE header verification:
-1. Verifies the `MZ` DOS header magic at offset `0`.
-2. Asserts the file contains at least `0x40` (64) bytes.
-3. Reads the 4-byte little-endian pointer at offset `0x3C` (`e_lfanew`).
-4. Verifies `e_lfanew` is within bounds (`0x40` to `fileSize - 4`).
-5. Asserts the 4 bytes at offset `e_lfanew` exactly match `PE\0\0` (`0x50 0x45 0x00 0x00`).
-
-> **`MZ` alone is never treated as sufficient proof of a PE executable.**
-
-### OLE Analysis Bounds
-- `MAX_STORAGE_DEPTH = 32`: Prevents recursive OLE storage nesting bombs.
-- `MAX_ENTRIES = 4096`: Caps directory entry parsing.
-- `MAX_STREAM_BYTES = 64 MB`: Restricts individual stream memory buffers.
+### Quarantine Process
+When exit code 2 is triggered:
+1. Any partially created output file is immediately deleted via `safeDelete` to prevent accidental execution of unverified outputs.
+2. The original input file is copied to `output/quarantine/<timestamp>_<safeName>.quarantined` via [`QuarantineManager`](src/main/java/security/QuarantineManager.java).
+3. A companion metadata note `<timestamp>_<safeName>.quarantined.txt` is created recording the original file path, SHA-256 checksum, and exact quarantine reason.
+4. User-friendly terminal messages are generated via [`UserFacingError`](src/main/java/application/UserFacingError.java), explaining the failure without exposing raw internal stack traces.
 
 ---
 
-## 14. Recursive Embedded Content
+## 10. Cryptographic SHA-256 Behavior
 
-DocShield does not treat embedded objects as opaque boundaries. When an embedded object (e.g. an Excel worksheet inside a Word document) is detected:
-1. The embedded payload is identified as an OOXML ZIP or OLE storage.
-2. It is parsed in-memory using [`OOXMLPackageReader`](src\main\java\parsing\ooxml\OOXMLPackageReader.java).
-3. The nested package is analyzed and sanitized via [`OOXMLThreatSanitizer`](src\main\java\sanitization\common\OOXMLThreatSanitizer.java).
-4. It is reconstructed in-memory via `OOXMLPackageWriter.writeToBytes`.
-5. If verified clean, the reconstructed bytes replace the embedded part's data in the parent document.
-6. If the embedded payload cannot be identified, remains unsafe, or exceeds resource bounds, the entire embedded part is deleted from the outer package.
-
-### Resource Limits (Fail-Closed)
-- **`DEFAULT_MAX_DEPTH = 4`**
-- **`DEFAULT_MAX_EMBEDDED_BYTES = 64 MB`**
-- **`DEFAULT_MAX_ZIP_ENTRIES = 10,000`**
-- **`DEFAULT_MAX_EMBEDDED_PACKAGES = 256`**
+| Processing Scenario | Output Nature | Input vs Output SHA-256 | Identity Explanation |
+|---|---|---|---|
+| **Clean Native Document** (`DOCX`, `PPTX`, `XLSX`, `PDF`, `RTF`, `ZIP`) | Exact original byte copy (`CDRFileUtil.copyOriginal`) | **IDENTICAL** (`cleanCopy = true`) | Optimization preserving byte-for-byte cryptographic identity when zero actionable threats exist. |
+| **Threat-Bearing Document** | Sanitized & Reconstructed Artifact | **DIFFERENT** (`cleanCopy = false`) | Threat parts removed, relationship tables rebuilt, and fresh container serialized. |
+| **Legacy Office File** (`DOC`, `PPT`, `XLS`) | Modernized OOXML Artifact | **DIFFERENT** (`cleanCopy = false`) | Converted from binary OLE2 into modern OPC XML package; output format is fundamentally new. |
 
 ---
 
-## 15. Sandbox Architecture
+## 11. Security Sandbox Subsystem
 
-To protect the host operating system when processing potentially weaponized legacy documents and executing external conversion programs (LibreOffice), DocShield implements a multi-layered sandbox subsystem:
+DocShield isolates external subprocesses and constrains file system access through layered defenses:
 
-| File Path | Component | Responsibility |
+| Component | Class / Script | Isolation Mechanism |
 |---|---|---|
-| `security.sandbox` | [`SubprocessSandbox.java`](src\main\java\security\sandbox\SubprocessSandbox.java) | Process supervisor enforcing execution timeouts (60s), output directory size polling (200 MB), bounded 64 KB stdout/stderr buffers, and full process tree termination (`ProcessHandle.descendants()`). |
-| `security.sandbox` | [`PathSandbox.java`](src\main\java\security\sandbox\PathSandbox.java) | Path containment validator preventing directory traversal, path escapes, drive injection, null byte attacks, and ZIP entry path traversal. |
-| `security.sandbox` | [`SecureXmlFactory.java`](src\main\java\security\sandbox\SecureXmlFactory.java) | Factory providing pre-hardened XML DOM builders (`DocumentBuilderFactory`), SAX parsers (`SAXParserFactory`), and XML Transformers with XXE, DTD, and entity expansion disabled. |
-| `scripts/` | [`sandbox-run.sh`](scripts\sandbox-run.sh) | Linux / WSL2 Bubblewrap (`bwrap`) rootless container sandbox launcher. |
-| `scripts/` | [`run-docker-sandbox.sh`](scripts\run-docker-sandbox.sh) | Hardened Docker container sandbox launcher for Linux / macOS. |
-| `scripts/` | [`sandbox-run.ps1`](scripts\sandbox-run.ps1) | PowerShell sandbox dispatcher (WSL2 Bubblewrap → Docker → Native fallback). |
-| `scripts/` | [`sandbox-run.bat`](scripts\sandbox-run.bat) | Windows Command Prompt wrapper delegating to `sandbox-run.ps1`. |
-| `scripts/` | [`run-docker-sandbox.ps1`](scripts\run-docker-sandbox.ps1) | PowerShell Docker sandbox runner with hardened container options. |
+| **Subprocess Sandbox** | [`SubprocessSandbox.java`](src/main/java/security/sandbox/SubprocessSandbox.java) | Process supervisor enforcing 60s execution timeout, 200 MB output directory limit polling (250ms interval), bounded 64 KB stdout/stderr buffers, and full process tree termination (`ProcessHandle.descendants()`). |
+| **Path Sandbox** | [`PathSandbox.java`](src/main/java/security/sandbox/PathSandbox.java) | Validates filesystem boundaries, preventing directory traversal (`..`), drive injection, null-byte poisoning, and Zip Slip entry attacks. |
+| **Secure XML Factory** | [`SecureXmlFactory.java`](src/main/java/security/sandbox/SecureXmlFactory.java) | Configures DOM/SAX factories with `FEATURE_SECURE_PROCESSING`, `disallow-doctype-decl`, and external general/parameter entities disabled to eliminate XXE attacks. |
+| **Linux/WSL2 Bubblewrap** | [`scripts/sandbox-run.sh`](scripts/sandbox-run.sh) | Rootless unprivileged kernel jail using Bubblewrap (`bwrap --unshare-all`) with read-only root (`/`), ephemeral tmpfs, and zero outbound network access. |
+| **Docker Sandbox** | [`scripts/run-docker-sandbox.sh`](scripts/run-docker-sandbox.sh) / [`.ps1`](scripts/run-docker-sandbox.ps1) | Hardened Docker container (`--network none`, `--read-only`, `--cap-drop=ALL`, `--user 1000:1000`, 2 GB RAM limit, 2 CPU cap). |
+| **Windows Dispatcher** | [`scripts/sandbox-run.ps1`](scripts/sandbox-run.ps1) / [`.bat`](scripts/sandbox-run.bat) | Hierarchical runner: auto-detects WSL2 Bubblewrap → Docker container → Java process isolation fallback. |
 
 ---
 
-## 16. Linux / WSL Bubblewrap Sandbox (`sandbox-run.sh`)
-
-[`scripts/sandbox-run.sh`](scripts\sandbox-run.sh) executes DocShield inside a rootless unprivileged container using **Bubblewrap (`bwrap`)**:
-- `--unshare-all`: Isolates mount, PID, network, IPC, UTS, and cgroup namespaces.
-- `--ro-bind / /`: Mounts the host root filesystem strictly read-only.
-- `--ro-bind "$INPUT_DIR" "$INPUT_DIR"`: Mounts the input directory strictly read-only.
-- `--bind "$OUTPUT_DIR" "$OUTPUT_DIR"`: Mounts only the designated output directory as writable.
-- `--tmpfs /tmp`: Creates an isolated, ephemeral in-memory filesystem for temporary processing.
-- `--proc /proc`, `--dev /dev`: Provides minimal isolated pseudo-filesystems.
-- `--die-with-parent`: Ensures all child processes terminate immediately if the supervisor exits.
-
-```
-Host Operating System
-       │
-       ▼
-scripts/sandbox-run.sh
-       │
-       ▼
-Bubblewrap Container (bwrap --unshare-all)
- ├── Read-Only Host System Root (/)
- ├── Read-Only Input File Directory
- ├── Isolated Ephemeral /tmp (tmpfs)
- ├── Controlled Writable Output Directory
- └── Network Namespace Unshared (No Network Access)
-       │
-       ▼
-Java 21 Virtual Machine (DocShield CDR Engine)
- └── SubprocessSandbox -> Isolated LibreOffice Conversion
-```
-
----
-
-## 17. Docker Sandbox (`run-docker-sandbox.sh` / `.ps1`)
-
-When executing via Docker, DocShield applies defense-in-depth container isolation flags:
-- `--network none`: Disables all container network access.
-- `--read-only`: Sets the entire container root filesystem to read-only.
-- `--cap-drop=ALL`: Drops all Linux kernel capabilities.
-- `--security-opt=no-new-privileges:true`: Prevents privilege escalation.
-- `--user 1000:1000`: Runs as an unprivileged non-root user.
-- `--memory=2g`: Limits memory allocation to 2 GB.
-- `--cpus=2.0`: Caps CPU utilization to 2 cores.
-- `--pids-limit=256`: Guards against fork bombs.
-- `--tmpfs /tmp:rw,noexec,nosuid,size=512m`: Mounts a 512 MB temporary directory with `noexec` and `nosuid` flags.
-- Mounts input volume as `:ro` (read-only) and output volume as `:rw` (read-write).
-
----
-
-## 18. Windows Sandbox Dispatcher (`sandbox-run.ps1`)
-
-On Windows systems, [`scripts/sandbox-run.ps1`](scripts\sandbox-run.ps1) executes a hierarchical platform fallback:
-1. **Tier 1 (Preferred) - WSL2 Bubblewrap**: If WSL2 is present, executes `scripts/sandbox-run.sh` inside WSL using Bubblewrap container isolation.
-2. **Tier 2 - Docker Sandbox**: If WSL2 is absent but Docker is running, launches `scripts/run-docker-sandbox.ps1`.
-3. **Tier 3 - Restricted Native Fallback**: If neither container engine is available, executes natively under Java with Java-level `SubprocessSandbox` process monitoring, output polling, timeout termination, and `PathSandbox` root containment.
-
----
-
-## 19. PathSandbox Protections
-
-[`PathSandbox.java`](src\main\java\security\sandbox\PathSandbox.java) provides cross-platform path validation:
-- **`isSafeZipEntryName`**: Rejects ZIP entry names with `..`, leading slashes, Windows drive letters (`C:`), backslashes, or null bytes (`\0`).
-- **`isSafeFileName`**: Enforces strict filename validation, preventing path separators and traversal tokens.
-- **`ensureContained(Path root, Path target)`**: Normalizes both paths and verifies via `target.startsWith(root)` that the target file does not escape its authorized root directory.
-
----
-
-## 20. Secure XML Parsing (`SecureXmlFactory`)
-
-All XML parsers across DocShield are created via [`SecureXmlFactory.java`](src\main\java\security\sandbox\SecureXmlFactory.java):
-- `XMLConstants.FEATURE_SECURE_PROCESSING = true`
-- `http://apache.org/xml/features/disallow-doctype-decl = true`
-- `http://xml.org/sax/features/external-general-entities = false`
-- `http://xml.org/sax/features/external-parameter-entities = false`
-- `http://apache.org/xml/features/nonvalidating/load-external-dtd = false`
-- `factory.setXIncludeAware(false)`
-- `factory.setExpandEntityReferences(false)`
-
----
-
-## 21. Sanitization Strategy & Classification
-
-DocShield categorizes security findings into four distinct levels ([`FindingClassification`](src\main\java\threat\common\FindingClassification.java)):
-
-| Classification | Meaning | Pipeline Behavior | Release Impact |
-|---|---|---|---|
-| `OBSERVATION` | Harmless structural feature observed (e.g. standard `https://` web hyperlink, benign static image, standard slide layout). | Recorded in telemetry; **not** sanitized. | **Non-Blocking** (Release permitted). |
-| `SUSPICIOUS` | Potentially hostile construct (e.g. unknown embedded binary, unverified OLE storage, obfuscated script markers). | Sanitizer removes part/construct; recursive CDR attempted. | **Blocking** (Release blocked unless successfully disarmed & verified). |
-| `POLICY_VIOLATION` | Feature violating enterprise security policy (e.g. external workbook links, attached templates, DDE fields, XFA forms, PDF attachments). | Sanitizer strips instruction/part while preserving static display text. | **Blocking** (Release blocked unless successfully disarmed & verified). |
-| `THREAT` | Active exploit surface or malicious payload (e.g. VBA macro project, ActiveX object, XLM macro sheet, native PE executable, PDF JavaScript, dangerous `ppaction://` trigger). | Sanitizer deletes part, severs relationships, cleans XML references. | **Blocking** (Release blocked unless successfully disarmed & verified). |
-
----
-
-## 22. SHA-256 Behavior
-
-| Processing Scenario | Output File Nature | Input vs Output SHA-256 | Reason |
-|---|---|---|---|
-| **Clean Native File** (`DOCX`, `PPTX`, `XLSX`, `PDF`) | Exact original copy (`CDRFileUtil.copyOriginal`) | **IDENTICAL** | When no actionable findings exist, DocShield optimizes by copying the original file directly, verifying byte-for-byte SHA-256 equality (`cleanCopy = true`). |
-| **Threat-Bearing File** | Sanitized & Reconstructed Artifact | **DIFFERENT** | Threat parts are removed, XML elements modified, and `[Content_Types].xml`/`.rels` regenerated. SHA-256 naturally changes. |
-| **Legacy Office File** (`DOC`, `PPT`, `XLS`) | Modernized OOXML Artifact | **DIFFERENT** | Converted from binary OLE2 to modern OPC XML package; output format and structure are fundamentally new. |
-
-> **SHA equality is NOT expected after document sanitization and reconstruction.**
-
----
-
-## 23. Release vs. Quarantine Decision Flow
-
-As orchestrated in [`Main.java`](src\main\java\Main.java):
-
-```
-                                  Processing Outcome
-                                          │
-        ┌─────────────────────────────────┴─────────────────────────────────┐
-        ▼                                                                   ▼
-Successful Release (Exit 0)                                         Quarantine Triggered (Exit 2)
- • Clean input verified -> Exact copy preserved                      • Input file empty or unreadable
- • Reconstructed file generated (size > 0)                           • Format unknown or unsupported
- • OOXML / PDF Integrity Validation passed                           • File extension mismatch (anti-spoofing)
- • Security Re-analysis found 0 remaining blocking threats           • RTF document processed through dedicated RTF CDR
- • Reconstructed nested packages verified safe                       • Parser exception during processing
-                                                                     • Reconstruction failed to produce file
-                                                                     • Post-CDR integrity validation failed
-                                                                     • Residual blocking threats remain
-                                                                     • QuarantineManager stores timestamped copy + audit log
-```
-
----
-
-## 24. Reporting Subsystem
-
-When a file is released, [`ReportWriter`](src\main\java\reporting\ReportWriter.java) generates a comprehensive, human-readable audit log saved to `output/reports/<filename>_CDR_Report.txt` containing:
-1. **File Identification**: Original filename, file size, MIME type, cryptographic SHA-256 hash.
-2. **Metadata**: Author, title, creation/modification dates.
-3. **Extracted Semantic Structure**: Slide counts, sheet names, paragraph counts, text blocks.
-4. **Initial Security Findings**: Detailed list of discovered capabilities, classification levels, and source parts.
-5. **Sanitization Actions**: Precise record of every disarming action executed (parts deleted, relationships severed, XML tags stripped).
-6. **Reconstruction & Integrity Status**: Confirmation of serialization status, integrity validation outcome, and output SHA-256 hash.
-7. **Final Security Re-Analysis**: Independent post-CDR audit confirming zero residual threats.
-
----
-
-## 25. Project Directory Structure
+## 12. Project Structure
 
 ```
 cdr/
 ├── pom.xml                        # Maven project descriptor (Java 21, POI 5.2.3, PDFBox 3.0.6, JUnit 5)
-├── README.md                      # Master technical documentation (this file)
-├── scripts/                       # Sandbox launchers
+├── README.md                      # Master module documentation (this file)
+├── docs/                          # Subsystem architecture & security documentation
+│   ├── ARCHITECTURE.md            # System architecture specification
+│   ├── BENCHMARKS.md              # Benchmark methodology
+│   ├── CDR_CONSOLE_AND_REPORT_FLOW.md # Console summary and reporting contracts
+│   ├── CDR_THREAT_MATRIX.md       # Capability threat detection matrix
+│   ├── DEPLOYMENT.md              # Deployment guidelines
+│   ├── ERROR_HANDLING.md          # Operator error messages and quarantine guide
+│   ├── LEGACY_OFFICE_CDR_FLOW.md  # Legacy Office conversion flow
+│   ├── LIMITATIONS.md             # Documented system boundaries
+│   ├── SANITIZATION.md            # Sanitization design
+│   ├── SECURITY_MODEL.md          # Security principles & Zero Trust model
+│   ├── TESTING.md                 # Automated test inventory & verification
+│   ├── THREAT_MODEL.md            # Threat model & attack vectors
+│   └── ZIP_SECURITY_MODEL.md      # Hardened ZIP recursive security model
+├── scripts/                       # Sandbox execution scripts
 │   ├── sandbox-run.sh             # Linux / WSL2 Bubblewrap container launcher
-│   ├── run-docker-sandbox.sh      # Linux / macOS Docker sandbox launcher
 │   ├── sandbox-run.ps1            # Windows PowerShell sandbox dispatcher
 │   ├── sandbox-run.bat            # Windows batch wrapper
-│   └── run-docker-sandbox.ps1     # Windows PowerShell Docker runner
+│   ├── run-docker-sandbox.sh      # Linux / macOS Docker sandbox launcher
+│   └── run-docker-sandbox.ps1     # Windows PowerShell Docker launcher
+├── samples/                       # Sample test files
+│   └── test_samples/              # Synthetic fixtures and EICAR test suite
 └── src/
     ├── main/java/
-    │   ├── Main.java              # Application entry point and security gatekeeper
-    │   ├── application/           # Error mapping (UserFacingError)
-    │   ├── identification/        # Magic bytes, ZIP probing, anti-spoofing (FileIdentifier)
-    │   ├── model/                 # In-memory models
-    │   │   ├── common/            # Semantic IR (DocumentModel)
-    │   │   ├── ooxml/             # Physical OPC graph (OOXMLPackage, OOXMLPart, OOXMLRelationship)
-    │   │   └── pptx/              # Presentation layout models
-    │   ├── parsing/               # Parsing subsystem
-    │   │   ├── ooxml/             # Secure OOXMLPackageReader
-    │   │   ├── legacy/            # Sandboxed LibreOffice conversion (LegacyOfficeConverter)
-    │   │   ├── docx/, pptx/, xlsx/ # Semantic parsers
-    │   │   ├── doc/, ppt/, xls/   # Legacy conversion adapters
-    │   │   ├── pdf/               # PDFBox semantic parser
-    │   │   └── rtf/               # RTF parser + dedicated CDR pipeline
-    │   ├── threat/                # Threat analysis subsystem
-    │   │   ├── common/            # SecurityFinding, ThreatType, FindingClassification
-    │   │   ├── ooxml/             # Shared OOXMLThreatAnalyzer & OLEAnalyzer
-    │   │   ├── docx/, pptx/, xlsx/ # Modern format analyzers
-    │   │   ├── legacy/, doc/, ppt/, xls/ # Legacy pre-conversion analyzers
-    │   │   ├── pdf/               # Multi-pass PDFThreatAnalyzer, PDFSecuritySurfaceVerifier
-    │   │   └── rtf/               # RTFThreatAnalyzer
-    │   ├── sanitization/          # Disarming subsystem
-    │   │   ├── common/            # OOXMLThreatSanitizer & RecursiveOOXMLSanitizer
-    │   │   ├── docx/, pptx/, xlsx/ # Format sanitization entry points
-    │   │   ├── pdf/               # PDFThreatSanitizer (PDFBox graph disarmer)
-    │   │   └── rtf/               # RTFThreatSanitizer
-    │   ├── reconstruction/        # OOXMLPackageWriter (OPC serializer)
-    │   ├── validation/            # Integrity validation
-    │   │   ├── ooxml/             # OOXMLIntegrityValidator
-    │   │   ├── pdf/               # PDFIntegrityValidator
-    │   │   └── rtf/               # RTFIntegrityValidator
-    │   ├── processing/            # Format pipeline orchestrators
-    │   │   ├── common/            # CDRProcessor, CDRResult, CDRFileUtil, CDRConsoleReporter
-    │   │   ├── docx/, pptx/, xlsx/ # Modern OOXML processors
-    │   │   ├── doc/, ppt/, xls/   # Legacy conversion processors
-    │   │   ├── pdf/               # Multi-pass PDF processor
-    │   │   └── rtf/               # RTF CDR processor
+    │   ├── Main.java              # Application CLI entry point and security gatekeeper
+    │   ├── application/           # UserFacingError mapping
+    │   ├── identification/        # FileIdentifier (magic bytes & anti-spoofing)
+    │   ├── model/                 # OPC physical models & semantic IR
+    │   ├── parsing/               # OOXMLPackageReader, semantic parsers, LegacyOfficeConverter
+    │   ├── threat/                # Threat analyzers (DOCX, PPTX, XLSX, PDF, RTF, DOC, PPT, XLS, OOXML)
+    │   ├── sanitization/          # Format sanitizers & RecursiveOOXMLSanitizer
+    │   ├── reconstruction/        # OOXMLPackageWriter (fresh container serialization)
+    │   ├── validation/            # OOXMLIntegrityValidator, PDFIntegrityValidator, RTFIntegrityValidator
+    │   ├── processing/            # CDR processors (PDF, DOCX, PPTX, XLSX, RTF, DOC, PPT, XLS, ZIP)
     │   ├── reporting/             # ReportWriter audit log generator
-    │   └── security/              # Security controls
-    │       ├── QuarantineManager.java # Timestamped quarantine manager
-    │       └── sandbox/           # SubprocessSandbox, PathSandbox, SecureXmlFactory
-    └── test/java/                 # Comprehensive test suite (59 test source files: 34 JUnit test classes, 25 standalone runners)
+    │   └── security/              # QuarantineManager & security.sandbox (SubprocessSandbox, PathSandbox, SecureXmlFactory)
+    └── test/java/                 # Automated test suite (62 test files, 121 tests passing)
 ```
 
 ---
 
-## 26. Testing & Quality Assurance
+## 13. Build & Test Instructions
 
-The DocShield test suite comprises **59 test source files** (including **34 automated JUnit test classes** executing **104 test methods** under Maven Surefire with 0 failures, 0 errors, and 0 skipped, along with 25 standalone CLI test runners for interactive/manual fixture inspection):
+### Prerequisites
+- **JDK 21** (e.g. Eclipse Temurin 21)
+- **Apache Maven 3.9+**
+- **LibreOffice** (optional on host if processing legacy `.doc`, `.ppt`, `.xls` files; required in CI)
+- **Bubblewrap (`bwrap`)** (optional for Linux / WSL2 sandboxing; required in CI)
 
-| Test Group | Test Classes | Key Coverage Areas |
-|---|---|---|
-| **Common OOXML & Reconstruction** | `OOXMLPackageRoundTripTest`, `OOXMLPackagePPTXRoundTripTest`, `OOXMLPackageWriterPPTXTest`, `OOXMLPPTXRoundTripTest`, `PPTXReconstructionIntegrityTest`, `OOXMLPackageReaderEmbeddedOOXMLTest`, `OOXMLThreatSanitizerTest`, `RecursiveOOXMLSanitizerTest` | ZIP reading, package serialization, relationship rebuilding, content-type preservation. |
-| **DOCX Pipeline** | `DOCXSecuritySurfaceTest`, `DOCXThreatAnalyzerTest`, `DOCXThreatSanitizerTest`, `DOCXParserIRTest` | VBA macros, ActiveX, DDE/DDEAUTO fields, fragmented `w:instrText`, templates, `altChunk`. |
-| **PPTX Pipeline** | `PPTXThreatCoverageTest`, `PPTXSecuritySurfaceTest`, `PPTXThreatSanitizerTest`, `EmbeddedObjectAnalyzerTest`, `Ole10NativeAnalyzerTest`, `OLEAnalyzerTest`, `PayloadFingerprintTest`, `PayloadIdentifierTest`, `RelationshipAnalyzerTest`, `ResourceAnalyzerTest`, `SecurityPolicyTest`, `SVGAnalyzerTest`, `OOXMLPackageReaderPPTXTest`, `PPTXContentInspectorTest`, `PPTXRelationshipGraphTest`, `PPTXXmlInspectorTest` | Interactive `ppaction://` actions, embedded PE/ELF/Mach-O executables, active SVGs, OLE storages. |
-| **XLSX Pipeline** | `XLSXThreatAnalyzerTest`, `XLSXThreatSanitizerTest`, `XLSXSecuritySurfaceTest`, `XLSXHardeningRegressionTest` | XLM macro sheets, DDE formula pipes, external workbook links, active calculation formulas. |
-| **Legacy Office Conversion** | `LegacyOfficeThreatAnalyzerTest`, `LegacyOfficeConverterTest`, `DOCToDOCXConverterTest` | Pre-conversion analysis, OLE stream inspection, sandboxed LibreOffice execution, cleanup. |
-| **RTF Pipeline** | `RTFThreatAnalyzerTest`, `RTFThreatSanitizerTest`, `RTFCDRProcessorTest`, `RTFIntegrityValidatorTest`, `FileIdentifierRTFTest` | Embedded objects/OLE, Equation Editor indicators, DDE/DDEAUTO, external templates, dangerous URI schemes, reconstruction, SHA clean-copy behavior and post-CDR validation. |
-| **PDF Multi-Pass Pipeline** | `PDFCDRProcessorTest`, `PDFCleanCopySha256Test`, `PDFPass2SecurityTest`, `PDFSecurityPolicyTest`, `PDFSecuritySurfaceVerifierTest`, `PDFStreamThreatInspectorTest`, `PDFThreatSanitizerTest` | Pass 1-3 analysis, JS name trees, embedded attachments, stream decoding, post-CDR surface verification. |
-| **Sandbox & Quarantine** | `SubprocessSandboxTest`, `PathSandboxTest`, `SecureXmlFactoryTest`, `QuarantineManagerTest` | Process timeouts, output size bounds, Zip Slip rejection, XXE entity blocking, quarantine records. |
-| **Result, CLI & Error Handling** | `CDRFileUtilTest`, `CDRResultFinalFindingsTest`, `UserFacingErrorTest`, `TestHyperlinkComponent`, `TestTextComponent`, `MainCliIntegrationTest`, `FileIdentifierComprehensiveTest` | SHA-256 calculation, clean-copy verification, error message formatting, CLI entry-point behavior. |
-
----
-
-## 27. Running the Project
-
-### Building & Running Tests
+### Build & Run Tests
 ```bash
-# Clean build and run the complete JUnit suite
+# Run the complete test suite (121 tests, 0 failures, 0 errors)
 mvn clean test
 
-# Compile only
+# Compile without running tests
 mvn clean compile
+
+# Build the executable JAR
+mvn clean package -DskipTests
 ```
 
-### Linux / WSL Bubblewrap Sandbox (`scripts/sandbox-run.sh`)
+---
+
+## 14. Usage & Execution Examples
+
+### Executing via Sandbox Scripts (Recommended)
+
+#### Linux / WSL2 (Bubblewrap Airgap)
 ```bash
-# Execute inside rootless unprivileged container with network isolation
-./scripts/sandbox-run.sh input.docx output.docx
+./scripts/sandbox-run.sh input.docx output/clean.docx
 ```
 
-### Docker Sandbox (`scripts/run-docker-sandbox.sh` / `.ps1`)
-```bash
-# Execute inside hardened Docker container (network=none, read-only root, non-root user)
-./scripts/run-docker-sandbox.sh input.pdf output.pdf
-
-# On Windows PowerShell:
-.\scripts\run-docker-sandbox.ps1 input.pdf output.pdf
-```
-
-### Windows Sandbox Dispatcher (`scripts/sandbox-run.ps1` / `.bat`)
+#### Windows PowerShell (Auto-Dispatching Sandbox)
 ```powershell
-# Auto-dispatches to WSL2 Bubblewrap -> Docker -> Native Sandbox
-.\scripts\sandbox-run.ps1 input.xlsx output.xlsx
+.\scripts\sandbox-run.ps1 input.xlsx output\clean.xlsx
+```
 
-# Or via batch file:
-.\scripts\sandbox-run.bat input.xlsx output.xlsx
+#### Docker Container Sandbox
+```bash
+./scripts/run-docker-sandbox.sh input.pdf output/clean.pdf
+```
+
+### Direct Java Execution
+```bash
+java -Djava.awt.headless=true -cp "target/classes:target/dependency/*" Main input.zip output/clean.zip
 ```
 
 ---
 
-## 28. Security Workflow Examples
+## 15. Known System Boundaries & Considerations
 
-### 1. DOCX with Weaponized DDEAUTO Macro Drop
-- **Input**: `invoice.docx` containing fragmented `w:instrText` with `DDEAUTO "C:\\Windows\\System32\\cmd.exe" "/C powershell.exe -enc ..."` and a cached text run displaying `$5,420.00`.
-- **Detection**: [`DOCXThreatAnalyzer`](src\main\java\threat\docx\DOCXThreatAnalyzer.java) reconstructs instruction buffer, identifies `ThreatType.DDE` (`THREAT`).
-- **Sanitization**: [`DOCXThreatSanitizer`](src\main\java\sanitization\docx\DOCXThreatSanitizer.java) strips the DDE instruction tags while preserving the cached text run `$5,420.00`.
-- **Reconstruction**: [`OOXMLPackageWriter`](src\main\java\reconstruction\OOXMLPackageWriter.java) serializes the cleaned package.
-- **Verification**: Re-read output is verified clean by `OOXMLIntegrityValidator` and `DOCXThreatAnalyzer`.
-- **Release**: Sanitized document released (exit code `0`).
-
-### 2. PPTX with Interactive Click Action
-- **Input**: `presentation.pptx` containing `<a:hlinkClick action="ppaction://program?p=powershell.exe"/>`.
-- **Detection**: [`PPTXThreatAnalyzer`](src\main\java\threat\pptx\PPTXThreatAnalyzer.java) detects `ThreatType.DANGEROUS_ACTION` (`THREAT`).
-- **Sanitization**: [`PPTXThreatSanitizer`](src\main\java\sanitization\pptx\PPTXThreatSanitizer.java) removes the action relationship from slide `.rels` and deletes `<a:hlinkClick>`.
-- **Reconstruction & Verification**: Rebuilt package validated clean; slide visual elements remain intact.
-- **Release**: Safe presentation released (exit code `0`).
-
-### 3. XLSX with XLM Macro Sheet & External DDE Pipe
-- **Input**: `financials.xlsx` containing `xl/macrosheets/sheet1.xml` and formula `=cmd|'/C calc.exe'!A0`.
-- **Detection**: [`XLSXThreatAnalyzer`](src\main\java\threat\xlsx\XLSXThreatAnalyzer.java) detects `ThreatType.XLM_MACRO` and `ThreatType.DDE`.
-- **Sanitization**: Macro sheet deleted, workbook sheet table updated, formula `<f>` and cached `<v>` value purged.
-- **Reconstruction & Verification**: Sanitized workbook passes structural integrity validation.
-- **Release**: Safe workbook released (exit code `0`).
-
-### 4. Legacy DOC with Embedded VBA Macro
-- **Input**: `resume.doc` (Word 97-2003 binary).
-- **Detection**: Pre-conversion [`DOCThreatAnalyzer`](src\main\java\threat\doc\DOCThreatAnalyzer.java) catalogs `ThreatType.VBA_PROJECT` from OLE streams.
-- **Conversion**: [`LegacyOfficeConverter`](src\main\java\parsing\legacy\LegacyOfficeConverter.java) converts `.doc` to `.docx` inside isolated `SubprocessSandbox`.
-- **Modern CDR**: Converted `.docx` is disarmed by [`DOCXCDRProcessor`](src\main\java\processing\docx\DOCXCDRProcessor.java), removing macro remnants and verifying integrity.
-- **Release**: Modernized, sanitized `resume.docx` released; temporary conversion workspace purged.
-
-### 5. PDF with Malicious JavaScript & Embedded Payload
-- **Input**: `contract.pdf` containing `/Names -> /JavaScript` and `/Names -> /EmbeddedFiles -> malware.exe`.
-- **Detection**: Pass 1 [`PDFThreatAnalyzer`](src\main\java\threat\pdf\PDFThreatAnalyzer.java) detects JavaScript tree; Pass 2 [`PDFEmbeddedPayloadInspector`](src\main\java\threat\pdf\PDFEmbeddedPayloadInspector.java) confirms embedded PE binary.
-- **Sanitization**: [`PDFThreatSanitizer`](src\main\java\sanitization\pdf\PDFThreatSanitizer.java) deletes JavaScript and EmbeddedFiles name trees from Catalog; digital signatures pruned.
-- **Reconstruction**: Clean object pool serialized to `.docshield-pdf-*.tmp` and atomically moved.
-- **Verification**: Reloaded PDF passes `PDFIntegrityValidator` and `PDFSecuritySurfaceVerifier`.
-- **Release**: Safe PDF released (exit code `0`).
-
----
-
-## 29. Known Limitations
-
-- **RTF Scope**: RTF CDR is integrated through `RTFCDRProcessor`; blocking findings are sanitized/reconstructed and then re-analyzed and integrity-validated. Inputs that cannot be safely released follow the normal quarantine/fail-closed path.
-- **Arbitrary OLE Rewriting**: Legacy OLE storages containing complex proprietary binary streams cannot always be rewritten at the binary stream level; DocShield secures these by disarming the container or converting them via sandboxed LibreOffice into modern OOXML.
-- **External Conversion Dependency**: Processing legacy binary formats (`DOC`, `PPT`, `XLS`) requires LibreOffice to be installed on the host or inside the container sandbox. Modern formats (`DOCX`, `PPTX`, `XLSX`, `PDF`, `RTF`) have zero external tool dependencies and run purely in Java.
-- **Platform Sandbox Isolation Differences**: Native execution on Windows without WSL2 or Docker relies on Java-level process supervision (`SubprocessSandbox`), which provides timeout, output buffer, and memory monitoring, but lacks Linux kernel-level namespace/mount isolation.
-
----
-
-## 30. Validation Status & Assurance Summary
-
-| Validation Level | Scope & Methodology | Result |
-|---|---|---|
-| **Automated Unit & Integration Tests** | 34 automated JUnit test classes (104 test methods) executed via Maven Surefire (`mvn clean test`), verifying parsers, analyzers, sanitizers, recursive CDR, integrity validators, and sandbox drivers. | **100% Passing (0 failures, 0 errors)** |
-| **Threat Surface Hardening Tests** | Specialized security regression suites (`DOCXSecuritySurfaceTest`, `PPTXSecuritySurfaceTest`, `XLSXSecuritySurfaceTest`, `PDFPass2SecurityTest`, `PDFSecuritySurfaceVerifierTest`) testing evasive payloads. | **Verified** |
-| **Sandbox Isolation Tests** | Unit tests in `security.sandbox` verifying process tree termination, output polling bounds, Zip Slip traversal rejection, and XML parser hardening. | **Verified** |
-| **Corpus & External Validation** | Manual testing against known weaponized malware samples, macro droppers, and EICAR test vectors. (External multi-engine scanner results are used for manual benchmark verification and are not part of automated build tests). | **Verified** |
-
-
-## 31. Final Build & CI
-
-The repository includes a GitHub Actions build at .github/workflows/build.yml. Every push to main and every pull request targeting main runs the clean Java 21 Maven test suite. The CI job installs LibreOffice and Bubblewrap so the published build has the expected legacy-conversion and sandbox dependencies.
-
-The CI job also checks that automated tests do not depend on personal/manual files from cdr/samples/. Personal documents may still be kept locally for manual testing; they are not part of the automated regression contract.
+- **Legacy Conversion Engine**: Processing legacy binary formats (`DOC`, `PPT`, `XLS`) requires LibreOffice installed in the environment. Modern formats (`DOCX`, `PPTX`, `XLSX`, `PDF`, `RTF`, `ZIP`) have zero external tool dependencies and execute entirely in native Java.
+- **Arbitrary OLE Compound Rewriting**: Legacy OLE compound files containing complex binary streams are secured by disarming the container or converting them via sandboxed LibreOffice into modern OOXML.
+- **Platform Sandbox Isolation**: On Linux / WSL2, Bubblewrap provides kernel-level namespace and filesystem airgapping (`--unshare-all`). On native Windows without WSL2 or Docker, execution relies on Java-level `SubprocessSandbox` process monitoring, timeout enforcement, and `PathSandbox` containment.

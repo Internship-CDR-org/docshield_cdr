@@ -16,10 +16,11 @@ DocShield adheres to strict standards for automated test design:
 ```bash
 mvn clean test
 ```
+*Current test suite status: **121 tests executed, 0 failures, 0 errors, 0 skipped**.*
 
 ### Running a Specific Test Class
 ```bash
-mvn test -Dtest=FileIdentifierComprehensiveTest
+mvn test -Dtest=ZipCDRProcessorTest
 ```
 
 ### Running with Debug Logging
@@ -35,6 +36,7 @@ mvn test -X
 |---|---|---|
 | **Format Identification** | `FileIdentifierComprehensiveTest` | PDF, RTF (with/without BOM), DOCX, PPTX, XLSX identification, extension mismatch, and invalid file rejection. |
 | | `FileIdentifierRTFTest` | RTF header detection and validation. |
+| | `ZipFormatIdentificationTest` | Probing ZIP containers, distinguishing OOXML from generic ZIP, and extension matching. |
 | **Parsing & Model** | `DOCXParserIRTest` | DOCX structural parsing into Intermediate Representation. |
 | | `OOXMLPackageReaderEmbeddedOOXMLTest` | Parsing embedded OOXML packages without disk materialization. |
 | | `OOXMLPackagePPTXRoundTripTest` | PPTX package serialization and deserialization integrity. |
@@ -55,5 +57,7 @@ mvn test -X
 | | `PDFThreatSanitizerTest`, `PDFCDRProcessorTest`, `PDFCleanCopySha256Test` | PDF sanitization, stream disarming, and clean copy SHA-256 preservation. |
 | | `RTFThreatSanitizerTest`, `RTFCDRProcessorTest`, `RTFIntegrityValidatorTest` | RTF disarming, group balance verification, and semantic re-parsing. |
 | | `DOCToDOCXConverterTest`, `LegacyOfficeConverterTest` | Isolated legacy Office conversion, timeout handling, and output limit enforcement. |
+| | `ZipCDRProcessorTest` | Recursive nested ZIP processing, path traversal sanitization, EICAR/PE stripping, inner document CDR delegation, budget enforcement, and tree validation. |
 | **Application & CLI** | `MainCliIntegrationTest` | End-to-end CLI workflow, clean PDF handling, and SHA-256 verification. |
 | | `UserFacingErrorTest` | Operator-facing error message formatting and root-cause extraction. |
+| | `CDRFileUtilTest`, `CDRConsoleReporterTest`, `CDRResultFinalFindingsTest` | Utility functions, quiet logging, and outcome telemetry. |

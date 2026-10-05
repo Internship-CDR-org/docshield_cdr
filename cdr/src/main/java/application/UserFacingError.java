@@ -20,8 +20,33 @@ public final class UserFacingError {
         if (root instanceof AccessDeniedException || containsAny(text, "access denied", "permission denied", "access is denied")) {
             return "Permission denied while accessing the file. Check the file permissions and try again.";
         }
-        if (root instanceof ZipException || containsAny(text, "zip", "end header", "central directory", "not a zip")) {
-            return "The file is damaged, incomplete, or is not a valid document package.";
+        if (containsAny(text,
+	        "maximum nested zip depth",
+	        "nested zip depth limit exceeded",
+	        "maximum zip nesting depth exceeded",
+	        "reconstructed zip exceeds maximum depth")) {
+	    return "ZIP nesting depth exceeded the safe inspection limit. " +
+	           "Maximum allowed depth: 5.";
+	}
+	if (containsAny(text, "archive count exceeds", "maximum archive")) {
+	    return "ZIP archive count exceeded the safe inspection limit. " +
+	           "Maximum allowed archives: 1000.";
+	}
+
+	if (containsAny(text, "too many zip entries")) {
+	    return "ZIP entry count exceeded the safe inspection limit.";
+	}
+
+	if (containsAny(text, "global decompressed-byte budget",
+	               "maximum decoded size")) {
+	    return "ZIP decompressed data exceeded the safe inspection limit.";
+	}
+
+	if (containsAny(text, "working-storage budget")) {
+	    return "ZIP working-storage usage exceeded the safe inspection limit.";
+	}
+        if (root instanceof ZipException || containsAny(text, "end header", "central directory", "not a zip")) {
+            return "The file is damaged, incomplete, or is not a valid ZIP package.";
         }
         if (containsAny(text, "libreoffice conversion", "libreoffice", "conversion timed out")) {
             return text.isBlank()

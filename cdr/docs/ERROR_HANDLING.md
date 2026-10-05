@@ -2,108 +2,101 @@
 
 DocShield is fail-closed: an input is never released merely because an error occurred. Processing failures remove any partial output and route the original input to quarantine when the application can do so safely.
 
-## Exit codes
+---
 
-| Code | Meaning | Typical cause |
-|---:|---|---|
-| 0 | Success | Clean input copied unchanged, or threat-bearing input sanitized, reconstructed, and verified. |
-| 1 | Operator/input-path error | Invalid arguments, same input/output path, unreadable input, or unwritable destination. |
-| 2 | Security/process failure | Unknown or spoofed format, parser failure, conversion failure, integrity failure, residual threat, unsupported/uninspectable content, or quarantine decision. |
+## 1. Exit Codes
 
-## Common messages
+| Code | Meaning | Typical Cause | Quarantine Triggered? |
+|---:|---|---|---|
+| **0** | **Success** | Clean input copied unchanged, or threat-bearing input sanitized, reconstructed, and verified. | No |
+| **1** | **Operator / Input-Path Error** | Invalid arguments, same input/output path, unreadable input, or non-writable destination directory. | **No** (Input is not quarantined for operator error) |
+| **2** | **Security / Processing Failure** | Unknown or spoofed format, parser failure, conversion failure, integrity failure, residual threat, unsupported/uninspectable content, resource limit exceeded, or quarantine decision. | **Yes** (Input is quarantined to `output/quarantine/`) |
+
+---
+
+## 2. Common User-Facing Messages & Actions
 
 ### File doesn't exist
-**Message:** File doesn't exist: <path>
-
-**Meaning:** The supplied input path does not point to an existing file.
-
-**Action:** Check the path and filename. Do not rename a suspicious file just to make it pass identification.
+- **Message:** `File doesn't exist: <path>`
+- **Meaning:** The supplied input path does not point to an existing file.
+- **Action:** Check the path and filename. Do not rename a suspicious file just to make it pass identification.
 
 ### Permission denied
-**Meaning:** DocShield could not read the input or write the requested output.
-
-**Action:** Verify file and directory permissions. On Windows, also check whether another application has the file locked.
+- **Message:** `Permission denied while accessing the file. Check the file permissions and try again.`
+- **Meaning:** DocShield could not read the input or write the requested output.
+- **Action:** Verify file and directory permissions. On Windows, check whether another application has the file locked.
 
 ### Unknown or unsupported file format
-**Meaning:** The bytes could not be confidently mapped to a supported document format.
+- **Message:** `Unknown or unsupported file format.`
+- **Meaning:** The bytes could not be confidently mapped to a supported document or archive format.
+- **Action:** Keep the original isolated in quarantine. Verify that the file is complete and not corrupted.
 
-**Action:** Keep the original isolated. Verify that the file is complete and that its extension matches its actual content.
+### File type mismatch (Anti-Spoofing)
+- **Message:** `File extension does not match the detected file format.`
+- **Meaning:** The extension does not agree with the detected binary magic bytes (e.g. an executable renamed to `.pdf`).
+- **Action:** Treat this as a security attack. Keep the quarantined file isolated.
 
-### File type mismatch
-**Meaning:** The extension does not agree with the detected binary format.
+### ZIP Nesting Depth Exceeded
+- **Message:** `ZIP nesting depth exceeded the safe inspection limit. Maximum allowed depth: 5.`
+- **Meaning:** The archive hierarchy exceeded the recursive nesting depth limit of 5 levels.
+- **Action:** Keep the archive quarantined. Deep nesting is an evasion or resource-exhaustion technique.
 
-**Action:** Treat this as a security signal. Do not simply rename the extension and retry unless you have independently verified the file.
+### ZIP Archive Count Exceeded
+- **Message:** `ZIP archive count exceeded the safe inspection limit. Maximum allowed archives: 1000.`
+- **Meaning:** The cumulative count of nested archives in the tree exceeded 1,000.
+- **Action:** Keep the archive quarantined.
 
-### Invalid or malformed document structure
-**Meaning:** A parser encountered malformed ZIP/XML/PDF/document structures.
+### ZIP Entry Count Exceeded
+- **Message:** `ZIP entry count exceeded the safe inspection limit.`
+- **Meaning:** The cumulative count of entries in the ZIP tree exceeded 10,000.
+- **Action:** Keep the archive quarantined. Protects against archive inflation attacks.
 
-**Action:** Keep the original isolated. A malformed document may be intentionally crafted to exploit a parser.
+### ZIP Decompressed Data Exceeded
+- **Message:** `ZIP decompressed data exceeded the safe inspection limit.`
+- **Meaning:** Global decompressed data budget (500 MB) or single entry budget (100 MB) was exceeded.
+- **Action:** Keep the archive quarantined. Protects against decompression bombs.
+
+### ZIP Working-Storage Usage Exceeded
+- **Message:** `ZIP working-storage usage exceeded the safe inspection limit.`
+- **Meaning:** Temporary disk/memory consumption during disarming exceeded the 750 MB working storage limit.
+- **Action:** Keep the archive quarantined.
+
+### Damaged or Invalid ZIP
+- **Message:** `The file is damaged, incomplete, or is not a valid ZIP package.`
+- **Meaning:** Central directory, end-of-central-directory header, or archive structure is corrupted.
+- **Action:** Keep the file isolated in quarantine.
 
 ### Unsafe package path / path traversal
-**Meaning:** An OOXML ZIP entry attempts to escape the package root or use an unsafe path.
-
-**Action:** Do not open the original manually. DocShield rejects the package before reconstruction.
+- **Message:** `The file contains an unsafe package path and cannot be processed safely.`
+- **Meaning:** An entry path contains `..`, leading slashes, Windows drive colons, or null bytes.
+- **Action:** DocShield quarantines the file and prevents Zip Slip directory traversal.
 
 ### Duplicate package entries
-**Meaning:** The OOXML archive contains duplicate package paths, including case-insensitive collisions.
-
-**Action:** Treat the package as untrusted and keep the quarantined original.
-
-### Size/resource limit exceeded
-**Meaning:** The file, internal package part, converted output, or subprocess output exceeded a configured safety limit.
-
-**Action:** Check configured limits before increasing them. Raising limits increases resource-exhaustion exposure.
+- **Message:** `The file contains duplicate package entries and cannot be processed safely.`
+- **Meaning:** The archive contains duplicate entry paths after case-insensitive normalization.
+- **Action:** Treat the package as untrusted.
 
 ### LibreOffice conversion failed
-**Meaning:** A legacy DOC/PPT/XLS conversion process returned an error, timed out, produced excessive output, or failed to create the expected modern document.
-
-**Action:** Keep the original quarantined. Check that LibreOffice is installed and available when processing legacy formats. Conversion is deliberately isolated from the main JVM.
-
-### Encrypted/password-protected PDF
-**Meaning:** PDFBox could not safely open the document without credentials.
-
-**Action:** Supply a supported password through the documented interface, or quarantine the file if the password is unavailable. Do not bypass PDF encryption by modifying the source file.
+- **Message:** `LibreOffice conversion failed.` / `LibreOffice <format> conversion timed out after 60 seconds.`
+- **Meaning:** A legacy DOC/PPT/XLS conversion subprocess returned an error, timed out, or exceeded resource limits.
+- **Action:** Check LibreOffice installation on the host or container environment.
 
 ### Threat could not be removed
-**Meaning:** A blocking security finding remained after sanitization/reconstruction or final security verification.
-
-**Action:** Do not release the generated output. DocShield deletes the partial output and quarantines the input.
+- **Message:** `A detected threat could not be completely removed.`
+- **Meaning:** A blocking security finding remained after sanitization/reconstruction passes.
+- **Action:** Output is deleted, and the input is quarantined.
 
 ### Integrity validation failed
-**Meaning:** The reconstructed file could not be proven structurally valid.
+- **Message:** `Post-reconstruction integrity validation failed.`
+- **Meaning:** The reconstructed file could not be proven structurally valid.
+- **Action:** Output is deleted, and the input is quarantined.
 
-**Action:** Do not open or distribute the output. Investigate the validator failure before changing sanitization code.
+---
 
-## Quarantine behavior
+## 3. Quarantine Behavior
 
-When a security/process failure reaches the main application gatekeeper:
-
-1. Any partial output is deleted.
-2. The original input is copied into the quarantine area by QuarantineManager.
-3. The reason is recorded with the quarantine record.
+When a security failure occurs:
+1. Any partial output file is deleted immediately via `safeDelete`.
+2. The original input is stored in `output/quarantine/<timestamp>_<safeName>.quarantined` via [`QuarantineManager`](../src/main/java/security/QuarantineManager.java).
+3. A companion note `<timestamp>_<safeName>.quarantined.txt` is created recording the original path, SHA-256 hash, and reason.
 4. The process exits with code 2.
-5. If quarantine itself fails, DocShield explicitly warns the operator to keep the original isolated and not open it.
-
-## Error-message design
-
-Internal exceptions are intentionally not printed as raw stack traces to normal operators. application.UserFacingError maps low-level failures into actionable categories while preserving the underlying reason in the quarantine/audit path where appropriate.
-
-When adding a new security control:
-
-- give it a precise exception message;
-- make the message identify the failing stage;
-- distinguish operator errors from input-security failures;
-- add a regression test for the public-facing message;
-- document the message and remediation here.
-
-## Troubleshooting order
-
-1. Confirm the command-line arguments.
-2. Confirm the input exists and is readable.
-3. Confirm the output directory is writable.
-4. Confirm the extension matches the actual file type.
-5. For DOC/PPT/XLS, confirm the LibreOffice conversion dependency.
-6. Read the quarantine/audit record.
-7. Only then investigate parser, sanitizer, reconstruction, or validator code.
-
-Never weaken a security check merely to make a malformed or suspicious document process successfully.

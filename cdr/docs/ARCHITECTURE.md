@@ -2,7 +2,7 @@
 
 ## 1. System Overview
 
-DocShield is a high-assurance Content Disarm and Reconstruction (CDR) engine built on Java 21. Its objective is to disarm active, weaponized, or evasive content in incoming document formats (PDF, DOCX, PPTX, XLSX, RTF, DOC, PPT, XLS) while preserving valid document structures, content, layout, and visual fidelity.
+DocShield is a high-assurance Content Disarm and Reconstruction (CDR) engine built on Java 21. Its objective is to disarm active, weaponized, or evasive content in incoming document formats (PDF, DOCX, PPTX, XLSX, RTF, DOC, PPT, XLS, and ZIP) while preserving valid document structures, content, layout, and visual fidelity.
 
 ```
 +-------------------------------------------------------------------------+
@@ -18,22 +18,22 @@ DocShield is a high-assurance Content Disarm and Reconstruction (CDR) engine bui
                      +-----------------------------+
                                     |
         +---------------------------+---------------------------+
-        |                                                       |
-  [Legacy Formats]                                        [Modern Formats]
-   (DOC, PPT, XLS)                                     (DOCX, PPTX, XLSX, PDF, RTF)
-        |                                                       |
-        v                                                       v
-+-------------------------------+                     +-------------------+
-|  Pre-Conversion Inspection    |                     |  Secure In-Memory |
-| (OLE / BIFF8 / Macro Analysis)|                     |      Parsing      |
-+-------------------------------+                     +-------------------+
-        |                                                       |
-        v                                                       v
-+-------------------------------+                     +-------------------+
-| Sandboxed LibreOffice Convert |                     |   Threat & Policy |
-|  (Isolated Ephemeral Process) |                     |      Analysis     |
-+-------------------------------+                     +-------------------+
-        |                                                       |
+        |                           |                           |
+  [Legacy Formats]            [Modern Formats]            [ZIP Archives]
+   (DOC, PPT, XLS)         (DOCX, PPTX, XLSX, PDF, RTF)       (ZIP)
+        |                           |                           |
+        v                           v                           v
++-------------------------------+ +-------------------+ +-------------------+
+|  Pre-Conversion Inspection    | |  Secure In-Memory | | Recursive Archive |
+| (OLE / BIFF8 / Macro Analysis)| |      Parsing      | | Tree Inspection   |
++-------------------------------+ +-------------------+ +-------------------+
+        |                           |                           |
+        v                           v                           v
++-------------------------------+ +-------------------+ +-------------------+
+| Sandboxed LibreOffice Convert | |   Threat & Policy | | Inner Format CDR  |
+|  (Isolated Ephemeral Process) | |      Analysis     | | & Payload Defense |
++-------------------------------+ +-------------------+ +-------------------+
+        |                           |                           |
         +-------------------> [ DOCX/PPTX/XLSX ]                |
                                     |                           |
                                     +---------------------------+
@@ -121,12 +121,24 @@ DocShield is a high-assurance Content Disarm and Reconstruction (CDR) engine bui
    - Raw OLE2 compound file analysis (`DOCThreatAnalyzer`, `LegacyOfficeThreatAnalyzer`) identifies VBA macro streams, BIFF8 formulas, and action atoms before external processing.
 2. **Subprocess Isolation (`LegacyOfficeConverter`, `SubprocessSandbox`)**:
    - Spawns LibreOffice in headless mode inside an ephemeral workspace with dedicated user profile directory.
-   - Governed by process timeout, memory limits, and output disk-quota monitoring.
+   - Governed by process timeout (60s), memory limits, and output disk-quota monitoring (200 MB).
 3. **Modern Pipeline Handoff**:
    - Output DOCX/PPTX/XLSX is routed through the modern OOXML CDR pipeline.
 4. **Audit Aggregation & Workspace Cleanup**:
    - Pre-conversion legacy findings are merged into the final CDR report.
    - The entire temporary workspace is wiped recursively.
+
+### 2.5 Hardened ZIP Archive Pipeline (`ZipCDRProcessor`)
+1. **Recursive Tree Ingestion**:
+   - Traverses nested ZIP archives up to depth 5, bounding global archives (<= 1,000), total entries (<= 10,000), decompressed data (<= 500 MB), and working storage (<= 750 MB).
+2. **Path Traversal & Collision Defense**:
+   - Rejects entries with `..`, leading slashes, drive letters, and duplicate normalized names.
+3. **Payload & Format Defense**:
+   - Scans entry headers for native Windows PE/MZ, Linux ELF, Mach-O, and EICAR signatures, removing them.
+   - Supported inner documents (`.pdf`, `.docx`, `.doc`, etc.) are disarmed via inner CDR processors.
+   - Passive files (`.txt`, `.json`, `.csv`, etc.) are retained; unsupported active files trigger fail-closed quarantine.
+4. **Reconstruction & Tree Validation**:
+   - Rebuilds safe ZIP containers and executes recursive validation across the entire output tree (`validateZipTree`).
 
 ---
 

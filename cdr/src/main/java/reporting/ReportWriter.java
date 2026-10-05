@@ -382,11 +382,6 @@ public class ReportWriter {
                 );
                 writer.newLine();
                 }
-
-                System.out.println(
-                        "CDR report created: " +
-                        reportFile
-                );
         }
 
 

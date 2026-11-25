@@ -18,6 +18,8 @@ import processing.xlsx.XLSXCDRProcessor;
 import processing.pdf.PDFCDRProcessor;
 import processing.rtf.RTFCDRProcessor;
 import processing.zip.ZipCDRProcessor;
+import processing.odt.ODTCDRProcessor;
+import processing.text.TextCDRProcessor;
 
 import reporting.ReportWriter;
 import application.UserFacingError;
@@ -395,8 +397,13 @@ public class Main {
             case RTF ->
                     new RTFCDRProcessor();
 
+            case ODT ->
+                    new ODTCDRProcessor();
+
             case ZIP ->
                     new ZipCDRProcessor();
+            case TEXT ->
+                    new TextCDRProcessor();
 
             default ->
                     null;

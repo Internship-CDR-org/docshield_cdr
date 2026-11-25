@@ -9,6 +9,8 @@ public enum Format {
     XLS,
     XLSX,
     RTF,
+    ODT,
     ZIP,
+    TEXT,
     UNKNOWN
 }
